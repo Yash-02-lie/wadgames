@@ -36,9 +36,9 @@
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="live-dot"></span> YOUR NEXT FAVORITE IS HERE</p>
-          <h1>Pick a game.<br><span>Make a little magic.</span></h1>
-          <p class="hero-description">Jump into a quick game, build a world, and share it with players everywhere.</p>
+          <p class="eyebrow"><span class="live-dot"></span> SMALL GAMES. BIG CHARACTERS.</p>
+          <h1>Small games.<br><span>Big characters.</span></h1>
+          <p class="hero-description" id="featured-game-description">Featured now: Gem Rush. Find your next favorite every three seconds.</p>
           <div class="hero-actions">
             <button class="button button-primary hero-play" id="hero-play" type="button"><span aria-hidden="true">▶</span> Play Gem Rush</button>
             <button class="button button-light" id="explore-button" type="button">Browse games <span aria-hidden="true">↘</span></button>
@@ -50,23 +50,17 @@
           <div class="hero-cube"><span></span></div>
           <div class="spark spark-one">✦</div>
           <div class="spark spark-two">✳</div>
-          <div class="hero-sticker">PRESS<br>START</div>
+          <div class="hero-sticker" id="hero-sticker">GEM<br>RUSH</div>
         </div>
-        <div class="hero-pagination"><span class="active"></span><span></span><span></span></div>
+        <div class="hero-pagination" id="hero-pagination" aria-label="Featured game"><span class="active"></span><span></span><span></span><span></span><span></span></div>
       </section>
 
       <section class="games-section" id="games">
         <div class="section-heading">
           <div>
-            <p class="eyebrow muted">A MIX MADE FOR YOU</p>
-            <h2>Games picked for you <span class="heading-spark">✳</span></h2>
-            <p class="recommendation-note" id="recommendation-note">Your first picks include every game type. Play a few and we’ll gently learn what you like.</p>
-          </div>
-          <div class="category-list" role="group" aria-label="Filter games by category">
-            <button class="category active" data-category="all" type="button">All games</button>
-            <button class="category" data-category="arcade" type="button">Arcade</button>
-            <button class="category" data-category="chill" type="button">Chill</button>
-            <button class="category" data-category="puzzle" type="button">Puzzle</button>
+            <p class="eyebrow muted">FIVE WORLDS TO JUMP INTO</p>
+            <h2>Play something great <span class="heading-spark">✳</span></h2>
+            <p class="recommendation-note" id="recommendation-note">New favorites rotate every few seconds. Pick one and jump straight in.</p>
           </div>
         </div>
         <div class="game-grid" id="game-grid" aria-live="polite"></div>
@@ -122,6 +116,7 @@
         <button class="icon-button play-close" aria-label="Close game" type="button">×</button>
       </div>
       <div class="game-frame-wrap"><iframe id="game-frame" title="Game" sandbox="allow-scripts"></iframe></div>
+      <div class="portrait-notice play-portrait-notice" aria-live="polite">Rotate your device to landscape to play.</div>
       <div class="play-footer"><span>Running in a sandbox for safety</span><button class="text-button play-close" type="button">Back to games</button></div>
     </dialog>
 
@@ -140,20 +135,36 @@
       </header>
       <div class="studio-layout">
         <section class="studio-stage" aria-label="3D-style game world editor">
-          <canvas id="world-canvas" aria-label="Your 32 by 32 game world. Click a tile to place the selected item."></canvas>
+          <canvas id="world-canvas" aria-label="Your 144 by 144 game world. Click a tile to place the selected item."></canvas>
           <canvas id="play-canvas" aria-label="Three-dimensional game world. Drag to rotate the camera."></canvas>
           <div class="stage-label"><span class="live-dot"></span><span id="stage-mode">BUILD MODE</span></div>
+          <div class="game-menu">
+            <button type="button" class="game-menu-button" id="game-menu-toggle" aria-expanded="false" aria-controls="game-settings-panel" aria-label="Open game settings">☰</button>
+            <div class="game-settings" id="game-settings-panel" hidden>
+              <strong>Game settings</strong>
+              <label for="camera-sensitivity">Camera sensitivity <output id="camera-sensitivity-value">6</output></label>
+              <input id="camera-sensitivity" type="range" min="2" max="12" value="6">
+              <button type="button" class="studio-action" id="game-fullscreen">Enter fullscreen</button>
+              <button type="button" class="studio-action" id="return-to-build">Return to build</button>
+            </div>
+          </div>
+          <div class="action-feedback" id="action-feedback" role="status" aria-live="polite"></div>
+          <div class="portrait-notice" aria-live="polite">Rotate your device to landscape to play.</div>
           <div class="stage-help" id="stage-help">Choose an item, then click a tile to place it.</div>
           <div class="play-controls" id="play-controls" hidden>
             <span class="keyboard-hint">Move: WASD/arrows · Run: Shift · Jump: Space · Use: F · Equip: 1–5 · Drag to orbit</span>
-            <span class="touch-controls" aria-label="Touch movement controls">
-              <button type="button" data-move="0,-1" aria-label="Move up">↑</button>
-              <button type="button" data-move="-1,0" aria-label="Move left">←</button>
-              <button type="button" data-move="0,1" aria-label="Move down">↓</button>
-              <button type="button" data-move="1,0" aria-label="Move right">→</button>
-              <button type="button" data-jump aria-label="Jump">Jump</button>
-              <button type="button" data-use aria-label="Use equipped item">Use</button>
-              <button type="button" data-run aria-pressed="false" aria-label="Toggle running">Run</button>
+            <span class="touch-controls" aria-label="Touch game controls">
+              <span class="control-pad" aria-label="Movement">
+                <button type="button" data-move="0,-1" aria-label="Move up">↑</button>
+                <button type="button" data-move="-1,0" aria-label="Move left">←</button>
+                <button type="button" data-move="0,1" aria-label="Move down">↓</button>
+                <button type="button" data-move="1,0" aria-label="Move right">→</button>
+              </span>
+              <span class="action-pad" aria-label="Actions">
+                <button type="button" data-jump aria-label="Jump">Jump</button>
+                <button type="button" data-use aria-label="Use equipped item">Use</button>
+                <button type="button" data-run aria-pressed="false" aria-label="Toggle running">Run</button>
+              </span>
             </span>
             <span class="equipped-label" id="equipped-label">Equipped: Sword</span>
           </div>

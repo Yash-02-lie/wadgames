@@ -82,13 +82,39 @@ const starterGames = [
     rating: "5.0",
     plays: "New",
     html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#1a0c0e 0 44%,#17383d 44% 100%);font:16px system-ui;color:#fff0dc}.game{width:min(480px,92vw);text-align:center}.lake{position:relative;height:210px;margin:20px 0;border:2px solid #790b13;border-radius:20px;background:linear-gradient(#5b352f 0 18%,#317580 18% 100%);overflow:hidden}.wave{position:absolute;left:-15%;width:130%;height:26px;border-top:3px solid #a1e2dc77;border-radius:50%;animation:drift 4s linear infinite}.wave:nth-child(2){top:90px;animation-delay:-2s}.wave:nth-child(3){top:150px;animation-delay:-1s}.bobber{position:absolute;top:48%;left:50%;font-size:35px;transform:translateX(-50%);transition:top .2s}.bite{top:68%}.rod{position:absolute;top:4px;right:18%;font-size:48px;transform:rotate(-25deg)}@keyframes drift{to{transform:translateX(15%)}}button{padding:12px 22px;border:0;border-radius:10px;background:#e02b3a;color:#fff0dc;font-weight:700;font-size:15px;cursor:pointer}p{color:#e4c9bd}</style></head><body><main class="game"><h1>Bobber Bay</h1><p id="status" aria-live="polite">Cast your line and watch for a bite.</p><div class="lake"><span class="rod">🎣</span><span class="wave"></span><span class="wave"></span><span class="wave"></span><span class="bobber" id="bobber">🔴</span></div><button id="cast" type="button">Cast line</button><p id="score">Fish caught: 0</p></main><script>let score=0,biteTimer=0,ready=false,timeout=0;const status=document.querySelector("#status"),bobber=document.querySelector("#bobber"),button=document.querySelector("#cast");button.onclick=()=>{if(ready){score++;ready=false;clearTimeout(timeout);bobber.classList.remove("bite");status.textContent="Nice catch! Cast again.";document.querySelector("#score").textContent="Fish caught: "+score;button.textContent="Cast again";return}clearTimeout(timeout);ready=false;status.textContent="Line's in... wait for a bite.";button.textContent="Waiting...";biteTimer=900+Math.random()*1800;timeout=setTimeout(()=>{ready=true;bobber.classList.add("bite");status.textContent="BITE! Tap Reel it in now!";button.textContent="Reel it in!"},biteTimer);setTimeout(()=>{if(ready){ready=false;bobber.classList.remove("bite");status.textContent="The fish got away! Cast again.";button.textContent="Cast again"}},biteTimer+1400)};<\/script></main></body></html>`
+  },
+  {
+    id: "meteor-dash",
+    title: "Meteor Dash",
+    creator: "wadgames",
+    category: "arcade",
+    art: "☄️",
+    icon: "🚀",
+    colors: ["#241224", "#e02b3a"],
+    rating: "New",
+    plays: "New",
+    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#42151b,#0e0708);color:#fff0dc;font:16px system-ui}.game{width:min(900px,96vw);text-align:center}h1{margin:8px}p{color:#e4c9bd}canvas{display:block;width:100%;height:min(58dvh,480px);border:2px solid #790b13;border-radius:16px;background:linear-gradient(#120d20,#31121a)}.controls{display:flex;justify-content:center;gap:14px;margin:12px}button{min-width:76px;min-height:54px;border:1px solid #790b13;border-radius:12px;background:#e02b3a;color:#fff0dc;font-weight:800;font-size:20px;touch-action:none}</style></head><body><main class="game"><h1>Meteor Dash</h1><p id="score">Dodge meteors · Score 0</p><canvas id="field" aria-label="Dodge the falling meteors"></canvas><div class="controls"><button id="left" aria-label="Move left">←</button><button id="right" aria-label="Move right">→</button></div><p id="message" aria-live="polite">Use arrows or the buttons. Keep moving!</p></main><script>const c=document.querySelector("#field"),x=c.getContext("2d"),score=document.querySelector("#score"),message=document.querySelector("#message");let w=0,h=0,player=.5,rocks=[],points=0,alive=true,last=0,held=0;function size(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;x.setTransform(d,0,0,d,0,0);w=r.width;h=r.height}new ResizeObserver(size).observe(c);function move(v){held=v}for(const [id,v] of [["left",-1],["right",1]]){const b=document.querySelector("#"+id);b.onpointerdown=e=>{e.preventDefault();move(v);b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>{if(held===v)move(0)}}addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")held=-1;if(e.key==="ArrowRight"||e.key==="d")held=1});addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))held=0});function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.04)||0;last=t;x.clearRect(0,0,w,h);for(let i=0;i<36;i++){x.fillStyle="#fff0dc55";x.fillRect((i*97)%w,(i*53+t*.018)%h,2,2)}if(alive){player=Math.max(.07,Math.min(.93,player+held*dt*.8));if(Math.random()<dt*(.8+points/20))rocks.push({x:Math.random()*w,y:-20,r:10+Math.random()*13,v:150+points*2});points+=dt*2;score.textContent="Dodge meteors · Score "+Math.floor(points);for(const r of rocks){r.y+=r.v*dt;x.fillStyle="#ff8565";x.beginPath();x.arc(r.x,r.y,r.r,0,7);x.fill();x.fillStyle="#ffd2a0";x.beginPath();x.arc(r.x-r.r*.2,r.y-r.r*.2,r.r*.42,0,7);x.fill();if(Math.hypot(r.x-player*w,r.y-(h-28))<r.r+14)alive=false}rocks=rocks.filter(r=>r.y<h+25)}x.fillStyle="#e02b3a";x.beginPath();x.moveTo(player*w,h-48);x.lineTo(player*w-17,h-12);x.lineTo(player*w+17,h-12);x.fill();if(!alive)message.textContent="Meteor hit! Refresh to launch another run.";requestAnimationFrame(()=>{})}requestAnimationFrame(frame);<\/script></main></body></html>`
+  },
+  {
+    id: "river-rescue",
+    title: "River Rescue",
+    creator: "wadgames",
+    category: "adventure",
+    art: "🛶",
+    icon: "🐟",
+    colors: ["#143842", "#e02b3a"],
+    rating: "New",
+    plays: "New",
+    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(#0e0708,#16343b);color:#fff0dc;font:16px system-ui}.game{width:min(900px,96vw);text-align:center}h1{margin:8px}p{color:#e4c9bd}canvas{display:block;width:100%;height:min(58dvh,480px);border:2px solid #790b13;border-radius:16px;background:linear-gradient(90deg,#17616d,#328393,#17616d)}.controls{display:flex;justify-content:center;gap:14px;margin:12px}button{min-width:76px;min-height:54px;border:1px solid #790b13;border-radius:12px;background:#e02b3a;color:#fff0dc;font-weight:800;font-size:20px;touch-action:none}</style></head><body><main class="game"><h1>River Rescue</h1><p id="score">Collect fish, dodge logs · 0 rescued</p><canvas id="river" aria-label="Steer your boat to rescue fish"></canvas><div class="controls"><button id="left" aria-label="Steer left">←</button><button id="right" aria-label="Steer right">→</button></div><p id="message" aria-live="polite">Steer with arrows or buttons. Avoid the logs!</p></main><script>const c=document.querySelector("#river"),g=c.getContext("2d"),score=document.querySelector("#score"),message=document.querySelector("#message");let w=0,h=0,lane=1,items=[],caught=0,alive=true,last=0,held=0;function size(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=r.width*d;c.height=r.height*d;g.setTransform(d,0,0,d,0,0);w=r.width;h=r.height}new ResizeObserver(size).observe(c);function steer(v){held=v}for(const [id,v] of [["left",-1],["right",1]]){const b=document.querySelector("#"+id);b.onpointerdown=e=>{e.preventDefault();steer(v);b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>{if(held===v)steer(0)}}addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="a")held=-1;if(e.key==="ArrowRight"||e.key==="d")held=1});addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","a","d"].includes(e.key))held=0});function frame(t){requestAnimationFrame(frame);const dt=Math.min((t-last)/1000,.04)||0;last=t;g.clearRect(0,0,w,h);g.strokeStyle="#b9f1e944";g.lineWidth=3;for(let i=1;i<4;i++){g.beginPath();g.moveTo(w*i/4,0);g.lineTo(w*i/4,h);g.stroke()}if(alive){lane=Math.max(0,Math.min(3,lane+held*dt*2.7));if(Math.random()<dt*1.1)items.push({lane:Math.floor(Math.random()*4),y:-25,fish:Math.random()<.66});for(const o of items){o.y+=150*dt;g.font="30px system-ui";g.textAlign="center";g.fillText(o.fish?"🐟":"🪵",w*(o.lane+.5)/4,o.y);if(o.y>h-68&&o.y<h-20&&Math.round(lane)===o.lane){if(o.fish){caught++;score.textContent="Collect fish, dodge logs · "+caught+" rescued";o.y=h+50}else alive=false}}items=items.filter(o=>o.y<h+40)}g.font="40px system-ui";g.textAlign="center";g.fillText("🛶",w*(lane+.5)/4,h-18);if(!alive)message.textContent="The boat hit a log! Refresh to set off again."}requestAnimationFrame(frame);<\/script></main></body></html>`
   }
 ];
 
-const WORLD_SIZE = 32;
-const MAX_WORLD_ITEMS = 1000;
+const WORLD_SIZE = 144;
+const MAX_WORLD_ITEMS = 5000;
 const MAX_WORLD_FILE_BYTES = 45 * 1024 * 1024;
 const BEACH_WIDTH = 1.65;
+const FEATURED_GAME_IDS = ["gem-rush", "rocky-run", "bobber-bay", "meteor-dash", "river-rescue"];
+const featuredGames = FEATURED_GAME_IDS.map((id) => starterGames.find((game) => game.id === id)).filter(Boolean);
 
 const grid = document.querySelector("#game-grid");
 const search = document.querySelector("#search");
@@ -114,6 +140,9 @@ let playerProfile = null;
 let studioPublishedId = null;
 let currentCategory = "all";
 let toastTimer;
+let featuredGameIndex = 0;
+let featuredGameTimer = 0;
+let actionFeedbackTimer = 0;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({
@@ -138,16 +167,14 @@ function openGame(game) {
   const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'">`;
   frame.srcdoc = sampleGame.html.replace(/<head(\s[^>]*)?>/i, (head) => `${head}${csp}`);
   playDialog.showModal();
+  enterFullscreen(playDialog);
 }
 
 function renderGames() {
   const query = search.value.trim().toLowerCase();
-  const matchingGames = [...builtGames, ...communityGames, ...uploadedGames, ...starterGames].filter((game) => {
-    const matchesCategory = currentCategory === "all" || game.category === currentCategory;
-    const matchesSearch = `${game.title} ${game.creator} ${game.category}`.toLowerCase().includes(query);
-    return matchesCategory && matchesSearch;
-  });
-  const allGames = rankRecommendedGames(matchingGames);
+  const allGames = [...builtGames, ...communityGames, ...uploadedGames, ...featuredGames].filter((game) =>
+    `${game.title} ${game.creator}`.toLowerCase().includes(query)
+  );
 
   grid.innerHTML = allGames.map((game) => {
     const isUploaded = game.source === "upload";
@@ -155,7 +182,7 @@ function renderGames() {
     return `<article class="game-card">
       <button class="game-card-button" type="button" data-game-id="${escapeHtml(game.id)}" aria-label="Play ${escapeHtml(game.title)}">
         <span class="cover" style="background:linear-gradient(140deg,${game.colors[0]},${game.colors[1]})">
-          <span class="cover-badge">${game.source === "community" ? "COMMUNITY" : isUploaded || isBuilt ? "YOUR GAME" : escapeHtml(game.category.toUpperCase())}</span>
+          <span class="cover-badge">${game.source === "community" ? "COMMUNITY" : isUploaded || isBuilt ? "YOUR GAME" : "FEATURED"}</span>
           <span class="cover-art" aria-hidden="true">${escapeHtml(game.art)}</span>
           <span class="play-overlay" aria-hidden="true">▶</span>
         </span>
@@ -169,6 +196,50 @@ function renderGames() {
   }).join("");
   grid.hidden = allGames.length === 0;
   emptyState.hidden = allGames.length !== 0;
+}
+
+function renderFeaturedGame() {
+  const game = featuredGames[featuredGameIndex];
+  if (!game) return;
+  document.querySelector("#featured-game-description").textContent = `${game.title} · ${game.creator === "wadgames" ? "Made for WadGames" : `A favorite from ${game.creator}`}`;
+  document.querySelector("#hero-play").innerHTML = `<span aria-hidden="true">▶</span> Play ${escapeHtml(game.title)}`;
+  document.querySelector("#hero-sticker").innerHTML = escapeHtml(game.title).replace(/\s+/g, "<br>").toUpperCase();
+  document.querySelectorAll("#hero-pagination span").forEach((dot, index) => {
+    dot.classList.toggle("active", index === featuredGameIndex);
+  });
+}
+
+function rotateFeaturedGame() {
+  const hero = document.querySelector(".hero");
+  hero.classList.add("feature-changing");
+  window.setTimeout(() => {
+    featuredGameIndex = (featuredGameIndex + 1) % featuredGames.length;
+    renderFeaturedGame();
+    hero.classList.remove("feature-changing");
+  }, 180);
+}
+
+function showActionFeedback(message) {
+  const feedback = document.querySelector("#action-feedback");
+  feedback.textContent = message;
+  feedback.classList.add("visible");
+  clearTimeout(actionFeedbackTimer);
+  actionFeedbackTimer = window.setTimeout(() => feedback.classList.remove("visible"), 1100);
+}
+
+function enterFullscreen(element) {
+  const fullscreenTarget = document.documentElement;
+  if (!element || !fullscreenTarget.requestFullscreen) {
+    showToast("Fullscreen is unavailable in this browser; the game is still expanded to fill the page.");
+    return;
+  }
+  fullscreenTarget.requestFullscreen().then(() => {
+    if (screen.orientation?.lock) {
+      screen.orientation.lock("landscape").catch(() => {
+        showToast("Rotate your device to landscape for the best view.");
+      });
+    }
+  }).catch(() => showToast("Fullscreen was blocked. Use the settings button to try again."));
 }
 
 function rankRecommendedGames(games) {
@@ -262,9 +333,7 @@ function trackGamePlay(game) {
 function updateRecommendationNote() {
   const note = document.querySelector("#recommendation-note");
   if (!note) return;
-  note.textContent = playHistory.length < 5
-    ? "Your picks include every game type first. Play a few and we’ll gently learn what you like."
-    : "Based on the kinds of games you play, with different types mixed in to keep things fresh.";
+  note.textContent = "Five hand-picked games rotate through the banner every three seconds.";
 }
 
 function showToast(message) {
@@ -929,7 +998,12 @@ grid.addEventListener("click", (event) => {
   if (game) openGame(game);
 });
 document.querySelectorAll(".play-close").forEach((button) => button.addEventListener("click", () => playDialog.close()));
-playDialog.addEventListener("close", () => { frame.srcdoc = ""; });
+playDialog.addEventListener("close", () => {
+  frame.srcdoc = "";
+  if (!studioDialog.open && document.fullscreenElement) {
+    document.exitFullscreen().catch(() => showToast("Could not exit fullscreen."));
+  }
+});
 document.querySelector("#explore-button").addEventListener("click", () => document.querySelector("#games").scrollIntoView({ behavior: "smooth" }));
 document.addEventListener("keydown", (event) => {
   if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
@@ -948,7 +1022,7 @@ const studioStage = document.querySelector(".studio-stage");
 const studioModes = {
   edit: {
     label: "BUILD MODE",
-    help: "Choose an item, then click a tile to place it.",
+    help: "Build across your 144 × 144 world. Choose an item, then click a tile.",
     button: "▶ Play"
   },
   play: {
@@ -997,6 +1071,8 @@ let studioFishTimer = 0;
 let studioEquipped = "sword";
 let studioOrbitYaw = 0;
 let studioOrbitPitch = 0.28;
+let studioCameraSensitivity = .006;
+let studioRenderFacing = 0;
 let studioPointer = null;
 let studioCustomItems = [];
 let studioSelectedCustomItem = null;
@@ -1185,8 +1261,8 @@ function buildThreeWorld() {
   disposeThreeScene();
   threeScene = new THREE.Scene();
   threeScene.background = new THREE.Color("#a8d7e8");
-  threeScene.fog = new THREE.Fog("#c8e5de", 26, 76);
-  threeCamera = new THREE.PerspectiveCamera(58, width / height, .1, 140);
+  threeScene.fog = new THREE.Fog("#c8e5de", WORLD_SIZE * .8, WORLD_SIZE * 2.8);
+  threeCamera = new THREE.PerspectiveCamera(54, width / height, .1, WORLD_SIZE * 6);
 
   threeScene.add(new THREE.HemisphereLight("#eaf8ff", "#647957", 2.1));
   const sun = new THREE.DirectionalLight("#fff1d0", 2.7);
@@ -1196,7 +1272,7 @@ function buildThreeWorld() {
   threeScene.add(sun);
 
   addThreeTerrain(threeScene);
-  const horizon = new THREE.Mesh(new THREE.PlaneGeometry(200, 200),
+  const horizon = new THREE.Mesh(new THREE.PlaneGeometry(WORLD_SIZE * 2, WORLD_SIZE * 2),
     makeThreeMaterial("#b2d49a", { side: THREE.DoubleSide }));
   horizon.rotation.x = -Math.PI / 2;
   horizon.position.set(WORLD_SIZE / 2, -.09, WORLD_SIZE / 2);
@@ -1259,14 +1335,21 @@ function triggerStudioHit() {
   if (fishing) {
     studioActionKind = "fishing-rod";
     studioHitUntil = performance.now() + 850;
+    showActionFeedback("Line cast!");
     clearTimeout(studioFishTimer);
     studioFishTimer = window.setTimeout(() => {
-      if (studioMode === "play" && Math.random() < .78) showToast("You caught a fish! 🐟");
-      else if (studioMode === "play") showToast("No bite this time. Try casting again.");
+      if (studioMode === "play" && Math.random() < .78) {
+        showActionFeedback("Fish caught! +1 🐟");
+        showToast("You caught a fish! 🐟");
+      } else if (studioMode === "play") {
+        showActionFeedback("No bite — try again");
+        showToast("No bite this time. Try casting again.");
+      }
     }, 1400);
   } else {
     studioActionKind = studioEquipped;
     studioHitUntil = performance.now() + 520;
+    showActionFeedback(`${studioEquipped.replace("-", " ")}!`);
   }
   if (realtimeChannel) {
     const animation = `hit-${studioActionKind}`;
@@ -1279,7 +1362,10 @@ function triggerStudioHit() {
 }
 
 function jumpStudioPlayer() {
-  if (studioMode === "play" && studioPlayer.y <= .001) studioJumpVelocity = 5.1;
+  if (studioMode === "play" && studioPlayer.y <= .001) {
+    studioJumpVelocity = 5.1;
+    showActionFeedback("Jump!");
+  }
 }
 
 function animateThreeCharacter(rig, state, time, hitType = "sword", actionUntil = studioHitUntil) {
@@ -1379,7 +1465,11 @@ function updateThreeWorld(time) {
     const swimming = terrainAt(studioPlayer.x, studioPlayer.z) === "water";
     const waterBob = swimming && studioPlayer.y <= .001 ? .07 + Math.sin(time * .006) * .045 : 0;
     threePlayerRig.position.set(studioPlayer.x, studioPlayer.y + waterBob, studioPlayer.z);
-    if (moving) threePlayerRig.rotation.y = studioPlayer.facing;
+    if (moving) {
+      const difference = THREE.MathUtils.euclideanModulo(studioPlayer.facing - threePlayerRig.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+      threePlayerRig.rotation.y += difference * (1 - Math.exp(-14 * delta));
+      studioRenderFacing = threePlayerRig.rotation.y;
+    }
   }
   for (const object of threeWorldItems) {
     const item = object.userData.worldItem;
@@ -1392,6 +1482,7 @@ function updateThreeWorld(time) {
         !studioCollected.has(item.id)) {
       studioCollected.add(item.id);
       object.visible = false;
+      showActionFeedback("+1 gem!");
       showToast(studioCollected.size === 1 ? "Gem collected! ✨" : `${studioCollected.size} gems collected! ✨`);
     }
     if (item.type === "character" && object.children[0]) {
@@ -1416,12 +1507,12 @@ function updateThreeWorld(time) {
     threePlayerRig.scale.set(1, 1, 1);
   }
 
-  const heading = (studioPlayer.facing || 0) + studioOrbitYaw;
-  const distance = 4.8;
-  const cameraOffset = new THREE.Vector3(Math.sin(heading) * distance, 2.35 + studioOrbitPitch * 2, Math.cos(heading) * distance);
-  const desired = new THREE.Vector3(studioPlayer.x, studioPlayer.y + 1.0, studioPlayer.z).add(cameraOffset);
-  threeCamera.position.lerp(desired, 1 - Math.exp(-7 * delta));
-  threeCamera.lookAt(studioPlayer.x, studioPlayer.y + 1.05, studioPlayer.z);
+  const heading = (studioRenderFacing || 0) + studioOrbitYaw;
+  const distance = 5.8;
+  const cameraOffset = new THREE.Vector3(Math.sin(heading) * distance, 2.65 + studioOrbitPitch * 2, Math.cos(heading) * distance);
+  const desired = new THREE.Vector3(studioPlayer.x, studioPlayer.y + 1.1, studioPlayer.z).add(cameraOffset);
+  threeCamera.position.lerp(desired, 1 - Math.exp(-9 * delta));
+  threeCamera.lookAt(studioPlayer.x, studioPlayer.y + 1.25, studioPlayer.z);
   multiplayerPeers.forEach((peer, id) => {
     if (!peer.rig) {
       peer.rig = createThreeCharacter({
@@ -1486,12 +1577,15 @@ function normalizeCustomItems(items) {
 }
 
 function riverCenterAt(x) {
-  return 25 - (x - 4) * .65 + Math.sin(x * .4) * 1.3;
+  const scale = WORLD_SIZE / 32;
+  return (25 - (x / scale - 4) * .65 + Math.sin(x / scale * .4) * 1.3) * scale;
 }
 
 function waterDistance(x, z) {
-  const lake = Math.max(0, (Math.hypot((x - 22) / 5.2, (z - 13) / 4.5) - 1) * 4.5);
-  const river = x < 4 || x > 29 ? Infinity : Math.max(0, Math.abs(z - riverCenterAt(x)) - 1.05);
+  const scale = WORLD_SIZE / 32;
+  const lake = Math.max(0, (Math.hypot((x - 22 * scale) / (5.2 * scale), (z - 13 * scale) / (4.5 * scale)) - 1) * 4.5 * scale);
+  const river = x < 4 * scale || x > 29 * scale ? Infinity
+    : Math.max(0, Math.abs(z - riverCenterAt(x)) - 1.05 * scale);
   return Math.min(lake, river);
 }
 
@@ -1548,7 +1642,8 @@ function addThreeTerrain(scene) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(.24, .3, 32),
       new THREE.MeshBasicMaterial({ color: "#d8ffff", transparent: true, opacity: .28, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(17 + (i % 5) * 1.15, .075, 12 + Math.floor(i / 5) * 1.35);
+    const worldScale = WORLD_SIZE / 32;
+    ring.position.set((17 + (i % 5) * 1.15) * worldScale, .075, (12 + Math.floor(i / 5) * 1.35) * worldScale);
     ring.userData.ripple = i * .63;
     scene.add(ring);
     threeWaterRipples.push(ring);
@@ -1560,16 +1655,16 @@ function createDefaultProject() {
   return {
     title: "My little world",
     player: {
-      x: 2, z: 2,
+      x: Math.floor(WORLD_SIZE / 2), z: Math.floor(WORLD_SIZE / 2),
       color: avatar.shirt || "#a77cf4",
       skin: avatar.skin || "#f2c5a5",
       pants: avatar.pants || "#42536b",
       accessory: avatar.accessory || "none"
     },
     objects: [
-      { id: "starter-tree", type: "tree", x: 5, z: 2 },
-      { id: "starter-gem", type: "crystal", x: 5, z: 5 },
-      { id: "starter-platform", type: "platform", x: 2, z: 5 }
+      { id: "starter-tree", type: "tree", x: Math.floor(WORLD_SIZE / 2) + 3, z: Math.floor(WORLD_SIZE / 2) },
+      { id: "starter-gem", type: "crystal", x: Math.floor(WORLD_SIZE / 2) + 3, z: Math.floor(WORLD_SIZE / 2) + 3 },
+      { id: "starter-platform", type: "platform", x: Math.floor(WORLD_SIZE / 2), z: Math.floor(WORLD_SIZE / 2) + 3 }
     ]
   };
 }
@@ -1623,7 +1718,10 @@ function openStudio(project) {
     button.classList.toggle("selected", button.dataset.tool === studioTool);
   });
   renderCustomItemTools();
-  if (!studioDialog.open) studioDialog.showModal();
+  if (!studioDialog.open) {
+    studioDialog.showModal();
+    enterFullscreen(studioDialog);
+  }
   studioOpen = true;
   resizeWorldCanvas();
   renderSceneItems();
@@ -1632,8 +1730,11 @@ function openStudio(project) {
 
 function setStudioMode(mode) {
   studioStage.classList.toggle("play-mode", mode === "play");
+  document.querySelector("#game-settings-panel").hidden = true;
+  document.querySelector("#game-menu-toggle").setAttribute("aria-expanded", "false");
   if (mode === "play") {
     studioPlayer = { x: studioProject.player.x + .5, z: studioProject.player.z + .5, y: 0, facing: 0 };
+    studioRenderFacing = studioPlayer.facing;
     studioCollected = new Set();
     studioJumpVelocity = 0;
     studioHitUntil = 0;
@@ -1661,8 +1762,10 @@ function setStudioMode(mode) {
   document.querySelector("#stage-help").hidden = mode === "play";
   document.querySelector("#play-controls").hidden = mode !== "play";
   document.querySelector("#multiplayer-controls").hidden = mode !== "play";
+  document.querySelector("#return-to-build").hidden = mode !== "play";
   document.querySelector("#studio-play").textContent = config.button;
   studioPanel.classList.toggle("play-mode", mode === "play");
+  if (mode === "play") resizeThreeWorld();
   drawStudioWorld();
 }
 
@@ -1675,7 +1778,7 @@ function resizeWorldCanvas() {
     worldCanvas.height = Math.round(height * ratio);
   }
   worldContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-  studioTileSize = Math.min(28, width / (WORLD_SIZE * 2.1), height / (WORLD_SIZE * 1.1));
+  studioTileSize = Math.min(32, width / (WORLD_SIZE * 2.1), height / (WORLD_SIZE * 1.1));
   studioGroundY = height * .08;
   resizeThreeWorld();
   drawStudioWorld();
@@ -2160,8 +2263,41 @@ function importStudioGame(file) {
 document.querySelectorAll(".studio-trigger").forEach((button) => {
   button.addEventListener("click", () => openStudio());
 });
+const heroBanner = document.querySelector(".hero");
+heroBanner.addEventListener("pointerenter", () => clearInterval(featuredGameTimer));
+heroBanner.addEventListener("pointerleave", () => {
+  clearInterval(featuredGameTimer);
+  featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
+});
+heroBanner.addEventListener("focusin", () => clearInterval(featuredGameTimer));
+heroBanner.addEventListener("focusout", () => {
+  clearInterval(featuredGameTimer);
+  featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
+});
 document.querySelector("#hero-play").addEventListener("click", () => {
-  openGame(starterGames.find((game) => game.id === "gem-rush"));
+  openGame(featuredGames[featuredGameIndex]);
+});
+document.querySelector("#game-menu-toggle").addEventListener("click", (event) => {
+  const panel = document.querySelector("#game-settings-panel");
+  panel.hidden = !panel.hidden;
+  event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
+});
+document.querySelector("#camera-sensitivity").addEventListener("input", (event) => {
+  studioCameraSensitivity = Number(event.currentTarget.value) / 1000;
+  document.querySelector("#camera-sensitivity-value").value = event.currentTarget.value;
+  document.querySelector("#camera-sensitivity-value").textContent = event.currentTarget.value;
+});
+document.querySelector("#game-fullscreen").addEventListener("click", () => {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => showToast("Could not exit fullscreen."));
+  } else {
+    enterFullscreen(studioDialog.open ? studioDialog : playDialog);
+  }
+});
+document.querySelector("#return-to-build").addEventListener("click", () => {
+  setStudioMode("edit");
+  document.querySelector("#game-settings-panel").hidden = true;
+  document.querySelector("#game-menu-toggle").setAttribute("aria-expanded", "false");
 });
 document.querySelectorAll(".tool-button").forEach((button) => {
   button.addEventListener("click", () => selectStudioTool(button));
@@ -2224,8 +2360,8 @@ playCanvas.addEventListener("pointerdown", (event) => {
 });
 playCanvas.addEventListener("pointermove", (event) => {
   if (!studioPointer || studioPointer.id !== event.pointerId || studioMode !== "play") return;
-  studioOrbitYaw -= (event.clientX - studioPointer.x) * .006;
-  studioOrbitPitch = THREE.MathUtils.clamp(studioOrbitPitch + (event.clientY - studioPointer.y) * .004, .08, .9);
+  studioOrbitYaw -= (event.clientX - studioPointer.x) * studioCameraSensitivity;
+  studioOrbitPitch = THREE.MathUtils.clamp(studioOrbitPitch + (event.clientY - studioPointer.y) * studioCameraSensitivity * .67, .08, .9);
   studioPointer.x = event.clientX;
   studioPointer.y = event.clientY;
 });
@@ -2368,9 +2504,17 @@ studioDialog.addEventListener("close", () => {
   clearTimeout(studioFishTimer);
   if (realtimeChannel) leaveMultiplayerRoom().catch((error) =>
     updateMultiplayerStatus(`Could not leave room cleanly: ${error.message}`));
+  if (!playDialog.open && document.fullscreenElement) {
+    document.exitFullscreen().catch(() => showToast("Could not exit fullscreen."));
+  }
   cancelAnimationFrame(studioFrame);
 });
 window.addEventListener("resize", resizeWorldCanvas);
+document.addEventListener("fullscreenchange", () => {
+  const fullscreenButton = document.querySelector("#game-fullscreen");
+  fullscreenButton.textContent = document.fullscreenElement ? "Exit fullscreen" : "Enter fullscreen";
+  resizeWorldCanvas();
+});
 document.addEventListener("keydown", (event) => {
   if (!studioDialog.open || studioMode !== "play" ||
       event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
@@ -2401,4 +2545,6 @@ loadUploads();
 loadBuiltGames();
 loadPlayHistory();
 loadCloudSettings();
+renderFeaturedGame();
+featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
 renderGames();
