@@ -373,6 +373,27 @@ footer { color: #c2a9a4; }
 .stage-label, .stage-help, .play-controls { border-color: #790b13; color: #fff0dc; background: #1a0c0edb; }
 .play-controls span { color: #fff0dc; }
 .equipped-label { color: #fff0dc; }
+.multiplayer-controls {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  width: min(230px, calc(100% - 28px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #790b13;
+  border-radius: 9px;
+  color: #fff0dc;
+  background: #1a0c0ee8;
+  font-size: 10px;
+}
+.multiplayer-controls[hidden] { display: none; }
+.multiplayer-controls label, .multiplayer-controls span { grid-column: 1 / -1; }
+.multiplayer-controls input { min-width: 0; width: 100%; padding: 6px; border: 1px solid #790b13; border-radius: 6px; color: #fff0dc; background: #0e0708; text-transform: uppercase; }
+.multiplayer-controls .studio-action { min-height: 28px; padding: 4px 7px; font-size: 9px; }
+.multiplayer-controls span { color: #e4c9bd; line-height: 1.4; }
 .tool-button { border-color: #790b13; color: #e4c9bd; background: #0e0708; }
 .tool-button:hover { border-color: #e02b3a; background: #2a1014; }
 .tool-button.selected { border-color: #e02b3a; color: #fff0dc; background: #e02b3a26; }

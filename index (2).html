@@ -106,7 +106,7 @@
         <button class="dropzone" id="choose-file" type="button">
           <span class="upload-icon" aria-hidden="true">↑</span>
           <strong>Choose a Playroom game file</strong>
-          <span>or drop it here · up to 1 MB</span>
+          <span>or drop it here · up to 45 MiB</span>
         </button>
         <p class="upload-error" id="upload-error" role="alert" hidden></p>
         <p class="privacy-note"><span aria-hidden="true">⌑</span> No scripts are imported or executed.</p>
@@ -140,7 +140,7 @@
       </header>
       <div class="studio-layout">
         <section class="studio-stage" aria-label="3D-style game world editor">
-          <canvas id="world-canvas" aria-label="Your game world. Click a tile to place the selected item."></canvas>
+          <canvas id="world-canvas" aria-label="Your 32 by 32 game world. Click a tile to place the selected item."></canvas>
           <canvas id="play-canvas" aria-label="Three-dimensional game world. Drag to rotate the camera."></canvas>
           <div class="stage-label"><span class="live-dot"></span><span id="stage-mode">BUILD MODE</span></div>
           <div class="stage-help" id="stage-help">Choose an item, then click a tile to place it.</div>
@@ -156,6 +156,14 @@
               <button type="button" data-run aria-pressed="false" aria-label="Toggle running">Run</button>
             </span>
             <span class="equipped-label" id="equipped-label">Equipped: Sword</span>
+          </div>
+          <div class="multiplayer-controls" id="multiplayer-controls" hidden>
+            <label for="multiplayer-room">Room code</label>
+            <input id="multiplayer-room" type="text" maxlength="10" inputmode="text" autocomplete="off" placeholder="Enter code">
+            <button type="button" class="studio-action" id="multiplayer-create">Create room</button>
+            <button type="button" class="studio-action" id="multiplayer-join">Join room</button>
+            <button type="button" class="studio-action" id="multiplayer-leave" hidden>Leave</button>
+            <span id="multiplayer-status" role="status">Sign in and connect Supabase to play together.</span>
           </div>
         </section>
         <aside class="studio-panel">
@@ -248,6 +256,7 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js" crossorigin="anonymous"></script>
     <script src="app.js"></script>
   </body>

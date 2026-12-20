@@ -85,6 +85,11 @@ const starterGames = [
   }
 ];
 
+const WORLD_SIZE = 32;
+const MAX_WORLD_ITEMS = 1000;
+const MAX_WORLD_FILE_BYTES = 45 * 1024 * 1024;
+const BEACH_WIDTH = 1.65;
+
 const grid = document.querySelector("#game-grid");
 const search = document.querySelector("#search");
 const emptyState = document.querySelector("#empty-state");
@@ -96,6 +101,12 @@ const toast = document.querySelector("#toast");
 let uploadedGames = [];
 let builtGames = [];
 let communityGames = [];
+let realtimeClient = null;
+let realtimeChannel = null;
+let multiplayerRoom = "";
+let multiplayerPeers = new Map();
+let multiplayerLastSent = 0;
+const localRealtimeId = globalThis.crypto?.randomUUID?.() || `player-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 let playHistory = [];
 let cloudConfig = {};
 let cloudSession = null;
@@ -453,6 +464,247 @@ async function savePlayerProfile() {
   });
 }
 
+function updateMultiplayerStatus(message) {
+  document.querySelector("#multiplayer-status").textContent = message;
+}
+
+function currentWorldKey() {
+  const project = normalizeProject(studioProject);
+  const value = JSON.stringify(project);
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `world-${(hash >>> 0).toString(36)}`;
+}
+
+function playerRealtimeState() {
+  const animation = performance.now() < studioHitUntil
+    ? `hit-${studioActionKind || studioEquipped}`
+    : studioPlayer.y > .05 ? "jump"
+      : terrainAt(studioPlayer.x, studioPlayer.z) === "water" ? "swim"
+        : studioInput.size ? (studioRunToggle || studioInput.has("shift") ? "run" : "walk") : "idle";
+  return {
+    id: localRealtimeId,
+    worldKey: currentWorldKey(),
+    username: playerProfile?.username || cloudSession?.user?.user_metadata?.username || "Player",
+    x: studioPlayer.x,
+    z: studioPlayer.z,
+    y: studioPlayer.y || 0,
+    facing: studioPlayer.facing || 0,
+    animation,
+    animationUntil: studioHitUntil > performance.now()
+      ? Date.now() + studioHitUntil - performance.now()
+      : 0,
+    equipped: studioEquipped,
+    avatar: {
+      skin: studioProject.player.skin,
+      shirt: studioProject.player.color,
+      pants: studioProject.player.pants,
+      accessory: studioProject.player.accessory
+    },
+    updatedAt: Date.now()
+  };
+}
+
+async function broadcastPlayerState() {
+  if (!realtimeChannel) return;
+  const payload = playerRealtimeState();
+  await realtimeChannel.send({ type: "broadcast", event: "player-state", payload });
+}
+
+function removeRemotePlayer(id) {
+  const peer = multiplayerPeers.get(id);
+  if (!peer) return;
+  if (peer.rig) {
+    threeScene?.remove(peer.rig);
+    peer.rig.traverse((object) => {
+      object.geometry?.dispose();
+      if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+      else object.material?.dispose();
+    });
+  }
+  multiplayerPeers.delete(id);
+}
+
+function updateRemotePresence() {
+  if (!realtimeChannel) return;
+  const present = new Set();
+  for (const [presenceKey, entries] of Object.entries(realtimeChannel.presenceState())) {
+    for (const entry of entries) {
+      const state = entry.player || entry;
+      const id = state.id || presenceKey;
+      if (!id || id === localRealtimeId || state.worldKey !== currentWorldKey()) continue;
+      present.add(id);
+      if (!multiplayerPeers.has(id)) {
+        multiplayerPeers.set(id, { ...state, targetX: state.x, targetZ: state.z, rig: null, animationUntil: 0 });
+      } else {
+        const peer = multiplayerPeers.get(id);
+        peer.username = state.username || peer.username;
+        peer.avatar = state.avatar || peer.avatar;
+      }
+    }
+  }
+  for (const id of multiplayerPeers.keys()) {
+    if (!present.has(id)) removeRemotePlayer(id);
+  }
+}
+
+function handleRemotePlayerState(state) {
+  if (!state || typeof state.id !== "string" || state.id === localRealtimeId ||
+      state.worldKey !== currentWorldKey() ||
+      !Number.isFinite(state.x) || !Number.isFinite(state.z) ||
+      state.x < 0 || state.x > WORLD_SIZE || state.z < 0 || state.z > WORLD_SIZE) return;
+  let peer = multiplayerPeers.get(state.id);
+  if (!peer) {
+    peer = { rig: null, animationUntil: 0 };
+    multiplayerPeers.set(state.id, peer);
+  }
+  const avatar = state.avatar && typeof state.avatar === "object" ? state.avatar : {};
+  const validColor = (value, fallback) => typeof value === "string" && /^#[\da-f]{6}$/i.test(value) ? value : fallback;
+  Object.assign(peer, {
+    username: typeof state.username === "string" ? state.username.slice(0, 24) : "Player",
+    avatar: {
+      skin: validColor(avatar.skin, "#f2c5a5"),
+      shirt: validColor(avatar.shirt, "#a77cf4"),
+      pants: validColor(avatar.pants, "#42536b"),
+      accessory: ["none", "cap", "star", "headphones"].includes(avatar.accessory) ? avatar.accessory : "none"
+    },
+    targetX: state.x,
+    targetZ: state.z,
+    y: Number.isFinite(state.y) ? Math.max(0, Math.min(state.y, 3)) : 0,
+    facing: Number.isFinite(state.facing) ? state.facing : 0,
+    animation: ["idle", "walk", "run", "jump", "swim", "hit-sword", "hit-hammer", "hit-pickaxe", "hit-shield", "hit-fishing-rod"].includes(state.animation)
+      ? state.animation : "idle",
+    equipped: studioEquipment.includes(state.equipped) ? state.equipped : "sword",
+    animationUntil: Number.isFinite(state.animationUntil)
+      ? performance.now() + Math.max(0, state.animationUntil - Date.now())
+      : 0
+  });
+  if (!peer.rig && threeScene) {
+    peer.rig = createThreeCharacter({
+      skin: peer.avatar.skin,
+      shirt: peer.avatar.shirt,
+      color: peer.avatar.shirt,
+      pants: peer.avatar.pants,
+      accessory: peer.avatar.accessory
+    }, peer.targetX, peer.targetZ, true);
+    threeScene.add(peer.rig);
+  }
+}
+
+async function leaveMultiplayerRoom() {
+  const channel = realtimeChannel;
+  realtimeChannel = null;
+  multiplayerRoom = "";
+  multiplayerPeers.forEach((peer, id) => removeRemotePlayer(id));
+  document.querySelector("#multiplayer-leave").hidden = true;
+  document.querySelector("#multiplayer-join").hidden = false;
+  document.querySelector("#multiplayer-create").hidden = false;
+  if (channel) {
+    await channel.unsubscribe();
+  }
+  updateMultiplayerStatus("Not in a multiplayer room.");
+}
+
+async function joinMultiplayerRoom(roomCode) {
+  const room = String(roomCode || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,10}$/.test(room)) {
+    updateMultiplayerStatus("Room codes must be 4–10 letters or numbers.");
+    return;
+  }
+  if (!cloudSession?.access_token || !playerProfile) {
+    updateMultiplayerStatus("Sign in to join a multiplayer room.");
+    document.querySelector("#account-dialog").showModal();
+    return;
+  }
+  if (!isValidCloudConfig(cloudConfig)) {
+    updateMultiplayerStatus("Connect your Supabase project before joining a room.");
+    document.querySelector("#account-dialog").showModal();
+    return;
+  }
+  if (!window.supabase?.createClient) {
+    updateMultiplayerStatus("Supabase Realtime could not load. Check the CDN connection.");
+    showToast("Supabase Realtime could not load. Check your connection.");
+    return;
+  }
+  try {
+    await leaveMultiplayerRoom();
+    updateMultiplayerStatus(`Connecting to ${room}…`);
+    if (!realtimeClient) {
+      realtimeClient = window.supabase.createClient(cloudConfig.url, cloudConfig.anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        realtime: { params: { eventsPerSecond: 20 } }
+      });
+    }
+    realtimeClient.realtime.setAuth(cloudSession.access_token);
+    const channel = realtimeClient.channel(`wadgames-room-${room}`, {
+      config: {
+        broadcast: { self: false },
+        presence: { key: localRealtimeId }
+      }
+    });
+    realtimeChannel = channel;
+    channel
+      .on("presence", { event: "sync" }, updateRemotePresence)
+      .on("presence", { event: "join" }, updateRemotePresence)
+      .on("presence", { event: "leave" }, updateRemotePresence)
+      .on("broadcast", { event: "player-state" }, ({ payload }) => handleRemotePlayerState(payload))
+      .on("broadcast", { event: "player-action" }, ({ payload }) => {
+        if (!payload || payload.id === localRealtimeId || payload.worldKey !== currentWorldKey()) return;
+        const peer = multiplayerPeers.get(payload.id);
+        if (peer && typeof payload.animation === "string") {
+          peer.animation = payload.animation;
+          peer.animationUntil = performance.now() + 700;
+          peer.equipped = studioEquipment.includes(payload.equipped) ? payload.equipped : peer.equipped;
+        }
+      })
+      .subscribe(async (status, error) => {
+        try {
+          if (status === "SUBSCRIBED" && realtimeChannel === channel) {
+            multiplayerRoom = room;
+            document.querySelector("#multiplayer-room").value = room;
+            document.querySelector("#multiplayer-leave").hidden = false;
+            document.querySelector("#multiplayer-join").hidden = true;
+            document.querySelector("#multiplayer-create").hidden = true;
+            await channel.track({ player: playerRealtimeState() });
+            updateMultiplayerStatus(`Connected: ${room}. Share this code with friends.`);
+            await broadcastPlayerState();
+          } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+            if (realtimeChannel === channel) {
+              realtimeChannel = null;
+              multiplayerRoom = "";
+              multiplayerPeers.forEach((peer, id) => removeRemotePlayer(id));
+              document.querySelector("#multiplayer-leave").hidden = true;
+              document.querySelector("#multiplayer-join").hidden = false;
+              document.querySelector("#multiplayer-create").hidden = false;
+              updateMultiplayerStatus(error?.message || `Realtime connection ${status.toLowerCase()}.`);
+            }
+          }
+        } catch (callbackError) {
+          if (realtimeChannel === channel) {
+            realtimeChannel = null;
+            multiplayerRoom = "";
+            multiplayerPeers.forEach((peer, id) => removeRemotePlayer(id));
+            document.querySelector("#multiplayer-leave").hidden = true;
+            document.querySelector("#multiplayer-join").hidden = false;
+            document.querySelector("#multiplayer-create").hidden = false;
+          }
+          updateMultiplayerStatus(`Multiplayer connection failed: ${callbackError.message}`);
+          showToast(`Multiplayer connection failed: ${callbackError.message}`);
+        }
+      });
+  } catch (error) {
+    realtimeChannel = null;
+    document.querySelector("#multiplayer-leave").hidden = true;
+    document.querySelector("#multiplayer-join").hidden = false;
+    document.querySelector("#multiplayer-create").hidden = false;
+    updateMultiplayerStatus(`Could not join room: ${error.message}`);
+    showToast(`Could not join multiplayer room: ${error.message}`);
+  }
+}
+
 async function fetchCommunityGames() {
   if (!isValidCloudConfig(cloudConfig)) return false;
   try {
@@ -585,8 +837,8 @@ function loadBuiltGames() {
 }
 
 function addUploadedFile(file) {
-  if (!file.name.toLowerCase().endsWith(".playroom") || file.size > 1024 * 1024) {
-    document.querySelector("#upload-error").textContent = "Choose a .playroom game file under 1 MB. HTML game uploads are not supported.";
+  if (!file.name.toLowerCase().endsWith(".playroom") || file.size > MAX_WORLD_FILE_BYTES) {
+    document.querySelector("#upload-error").textContent = "Choose a .playroom world file under 45 MiB. HTML game uploads are not supported.";
     document.querySelector("#upload-error").hidden = false;
     return;
   }
@@ -701,7 +953,7 @@ const studioModes = {
   },
   play: {
     label: "PLAY MODE",
-    help: "Move around and collect the shiny gems!",
+    help: "Explore the bigger world, collect gems, swim, and fish by the shore.",
     button: "✎ Build"
   }
 };
@@ -733,12 +985,15 @@ let threeScene = null;
 let threeCamera = null;
 let threePlayerRig = null;
 let threeWorldItems = [];
+let threeWaterRipples = [];
 let threeLastFrame = 0;
 let studioInput = new Set();
 let studioRunToggle = false;
 let studioJumpVelocity = 0;
 let studioLandingUntil = 0;
 let studioHitUntil = 0;
+let studioActionKind = "";
+let studioFishTimer = 0;
 let studioEquipped = "sword";
 let studioOrbitYaw = 0;
 let studioOrbitPitch = 0.28;
@@ -930,8 +1185,8 @@ function buildThreeWorld() {
   disposeThreeScene();
   threeScene = new THREE.Scene();
   threeScene.background = new THREE.Color("#a8d7e8");
-  threeScene.fog = new THREE.Fog("#c8e5de", 10, 24);
-  threeCamera = new THREE.PerspectiveCamera(54, width / height, .1, 80);
+  threeScene.fog = new THREE.Fog("#c8e5de", 26, 76);
+  threeCamera = new THREE.PerspectiveCamera(58, width / height, .1, 140);
 
   threeScene.add(new THREE.HemisphereLight("#eaf8ff", "#647957", 2.1));
   const sun = new THREE.DirectionalLight("#fff1d0", 2.7);
@@ -940,16 +1195,11 @@ function buildThreeWorld() {
   sun.shadow.mapSize.set(1024, 1024);
   threeScene.add(sun);
 
-  const ground = addThreeMesh(threeScene, new THREE.PlaneGeometry(8, 8),
-    makeThreeMaterial("#91c887"), [4, -.04, 4], false);
-  ground.rotation.x = -Math.PI / 2;
-  const grid = new THREE.GridHelper(8, 8, "#ffffff77", "#ffffff3d");
-  grid.position.set(4, .005, 4);
-  threeScene.add(grid);
+  addThreeTerrain(threeScene);
   const horizon = new THREE.Mesh(new THREE.PlaneGeometry(200, 200),
     makeThreeMaterial("#b2d49a", { side: THREE.DoubleSide }));
   horizon.rotation.x = -Math.PI / 2;
-  horizon.position.set(4, -.08, 4);
+  horizon.position.set(WORLD_SIZE / 2, -.09, WORLD_SIZE / 2);
   threeScene.add(horizon);
 
   threeWorldItems = studioProject.objects.map((item) => {
@@ -1001,18 +1251,43 @@ function setEquippedItem(type) {
 
 function triggerStudioHit() {
   if (studioMode !== "play") return;
-  studioHitUntil = performance.now() + 520;
+  const fishing = studioEquipped === "fishing-rod";
+  if (fishing && waterDistance(studioPlayer.x, studioPlayer.z) > 2.8) {
+    showToast("Move close to the lake or river to fish.");
+    return;
+  }
+  if (fishing) {
+    studioActionKind = "fishing-rod";
+    studioHitUntil = performance.now() + 850;
+    clearTimeout(studioFishTimer);
+    studioFishTimer = window.setTimeout(() => {
+      if (studioMode === "play" && Math.random() < .78) showToast("You caught a fish! 🐟");
+      else if (studioMode === "play") showToast("No bite this time. Try casting again.");
+    }, 1400);
+  } else {
+    studioActionKind = studioEquipped;
+    studioHitUntil = performance.now() + 520;
+  }
+  if (realtimeChannel) {
+    const animation = `hit-${studioActionKind}`;
+    realtimeChannel.send({
+      type: "broadcast",
+      event: "player-action",
+      payload: { id: localRealtimeId, worldKey: currentWorldKey(), animation, equipped: studioEquipped }
+    }).catch((error) => updateMultiplayerStatus(`Could not sync action: ${error.message}`));
+  }
 }
 
 function jumpStudioPlayer() {
   if (studioMode === "play" && studioPlayer.y <= .001) studioJumpVelocity = 5.1;
 }
 
-function animateThreeCharacter(rig, state, time, hitType = "sword") {
+function animateThreeCharacter(rig, state, time, hitType = "sword", actionUntil = studioHitUntil) {
   const animation = rig.userData.animation;
   if (!animation) return;
   const { leftArm, rightArm, leftLeg, rightLeg, torso, head, tools } = animation;
-  const moving = state === "walk" || state === "run";
+  const swimming = state === "swim";
+  const moving = state === "walk" || state === "run" || swimming;
   animation.runBlend = THREE.MathUtils.damp(animation.runBlend, state === "run" ? 1 : 0, 9, .016);
   const speed = .62 + animation.runBlend * .38;
   const gait = Math.sin(time * (.011 + animation.runBlend * .007));
@@ -1021,7 +1296,7 @@ function animateThreeCharacter(rig, state, time, hitType = "sword") {
   animation.jumpBlend = THREE.MathUtils.damp(animation.jumpBlend, state === "jump" ? 1 : 0, 13, .016);
   const hitActive = state.startsWith("hit-");
   animation.hitBlend = THREE.MathUtils.damp(animation.hitBlend, hitActive ? 1 : 0, 16, .016);
-  const hitProgress = hitActive ? Math.max(0, Math.min(1, (studioHitUntil - time) / 520)) : 0;
+  const hitProgress = hitActive ? Math.max(0, Math.min(1, (actionUntil - time) / 520)) : 0;
   const swing = Math.sin((1 - hitProgress) * Math.PI);
   const walkAngle = gait * .72 * animation.gaitBlend * speed;
   leftLeg.rotation.x = walkAngle;
@@ -1036,9 +1311,21 @@ function animateThreeCharacter(rig, state, time, hitType = "sword") {
     } else if (hitType === "hammer") {
       rightArm.rotation.x += -.2 - swing * 1.75 * animation.hitBlend;
       rightArm.rotation.z += .14 * animation.hitBlend;
+    } else if (hitType === "fishing-rod") {
+      rightArm.rotation.x += -.9 - swing * .35 * animation.hitBlend;
+      rightArm.rotation.z += -.2 - swing * .45 * animation.hitBlend;
     } else {
       rightArm.rotation.x += -.45 - swing * 1.3 * animation.hitBlend;
       rightArm.rotation.z += -.25 - swing * .38 * animation.hitBlend;
+    }
+    if (swimming) {
+      leftArm.rotation.x = -.35 + gait * .48;
+      rightArm.rotation.x = -.35 - gait * .48;
+      leftLeg.rotation.x = gait * .32;
+      rightLeg.rotation.x = -gait * .32;
+      torso.rotation.x = -.12;
+    } else {
+      torso.rotation.x = 0;
     }
   }
   const jump = animation.jumpBlend;
@@ -1063,16 +1350,17 @@ function updateThreeWorld(time) {
   const length = Math.hypot(inputX, inputZ) || 1;
   const horizontal = inputX / length;
   const forward = -inputZ / length;
-  const viewYaw = (studioPlayer.facing || 0) + studioOrbitYaw;
+  const viewYaw = studioOrbitYaw;
   const moveX = horizontal * Math.cos(viewYaw) - forward * Math.sin(viewYaw);
   const moveZ = -horizontal * Math.sin(viewYaw) - forward * Math.cos(viewYaw);
   const moving = inputX !== 0 || inputZ !== 0;
   const running = studioRunToggle || studioInput.has("shift");
-  const speed = running ? 4.2 : 2.35;
+  const swimmingNow = terrainAt(studioPlayer.x, studioPlayer.z) === "water";
+  const speed = (running ? 4.2 : 2.35) * (swimmingNow ? .72 : 1);
   if (moving) {
     studioPlayer.facing = Math.atan2(-moveX, -moveZ);
-    const nextX = THREE.MathUtils.clamp(studioPlayer.x + moveX * speed * delta, .28, 7.72);
-    const nextZ = THREE.MathUtils.clamp(studioPlayer.z + moveZ * speed * delta, .28, 7.72);
+    const nextX = THREE.MathUtils.clamp(studioPlayer.x + moveX * speed * delta, .28, WORLD_SIZE - .28);
+    const nextZ = THREE.MathUtils.clamp(studioPlayer.z + moveZ * speed * delta, .28, WORLD_SIZE - .28);
     const blockedAt = (x, z) => studioProject.objects.some((item) =>
       (item.type === "tree" || item.type === "rock") &&
       Math.hypot(x - item.x - .5, z - item.z - .5) < .48
@@ -1088,7 +1376,9 @@ function updateThreeWorld(time) {
     studioJumpVelocity = 0;
   }
   if (threePlayerRig) {
-    threePlayerRig.position.set(studioPlayer.x, studioPlayer.y, studioPlayer.z);
+    const swimming = terrainAt(studioPlayer.x, studioPlayer.z) === "water";
+    const waterBob = swimming && studioPlayer.y <= .001 ? .07 + Math.sin(time * .006) * .045 : 0;
+    threePlayerRig.position.set(studioPlayer.x, studioPlayer.y + waterBob, studioPlayer.z);
     if (moving) threePlayerRig.rotation.y = studioPlayer.facing;
   }
   for (const object of threeWorldItems) {
@@ -1111,8 +1401,14 @@ function updateThreeWorld(time) {
   }
   const hitActive = time < studioHitUntil;
   const jumping = studioPlayer.y > .001;
-  const state = jumping ? "jump" : hitActive ? `hit-${studioEquipped}` : moving ? (running ? "run" : "walk") : "idle";
-  if (threePlayerRig) animateThreeCharacter(threePlayerRig, state, time, studioEquipped);
+  const swimming = terrainAt(studioPlayer.x, studioPlayer.z) === "water";
+  const state = jumping ? "jump" : hitActive ? `hit-${studioActionKind || studioEquipped}` : swimming ? "swim" : moving ? (running ? "run" : "walk") : "idle";
+  if (threePlayerRig) animateThreeCharacter(threePlayerRig, state, time, studioActionKind || studioEquipped);
+  for (const ripple of threeWaterRipples) {
+    const phase = time * .0013 + ripple.userData.ripple;
+    ripple.scale.setScalar(.8 + (Math.sin(phase) + 1) * .18);
+    ripple.material.opacity = .12 + (Math.sin(phase) + 1) * .09;
+  }
   if (threePlayerRig && time < studioLandingUntil) {
     const land = (studioLandingUntil - time) / 180;
     threePlayerRig.scale.set(1 + .08 * (1 - land), 1 - .12 * (1 - land), 1 + .08 * (1 - land));
@@ -1126,19 +1422,42 @@ function updateThreeWorld(time) {
   const desired = new THREE.Vector3(studioPlayer.x, studioPlayer.y + 1.0, studioPlayer.z).add(cameraOffset);
   threeCamera.position.lerp(desired, 1 - Math.exp(-7 * delta));
   threeCamera.lookAt(studioPlayer.x, studioPlayer.y + 1.05, studioPlayer.z);
+  multiplayerPeers.forEach((peer, id) => {
+    if (!peer.rig) {
+      peer.rig = createThreeCharacter({
+        skin: peer.avatar?.skin,
+        shirt: peer.avatar?.shirt,
+        color: peer.avatar?.shirt,
+        pants: peer.avatar?.pants,
+        accessory: peer.avatar?.accessory
+      }, peer.targetX ?? WORLD_SIZE / 2, peer.targetZ ?? WORLD_SIZE / 2, true);
+      threeScene.add(peer.rig);
+    }
+    const blend = 1 - Math.exp(-12 * delta);
+    peer.rig.position.x += ((peer.targetX ?? peer.rig.position.x) - peer.rig.position.x) * blend;
+    peer.rig.position.z += ((peer.targetZ ?? peer.rig.position.z) - peer.rig.position.z) * blend;
+    peer.rig.position.y += ((peer.y || 0) - peer.rig.position.y) * blend;
+    peer.rig.rotation.y = peer.facing || 0;
+    const remoteState = peer.animationUntil > time ? peer.animation : "idle";
+    animateThreeCharacter(peer.rig, remoteState || "idle", time, peer.equipped || "sword", peer.animationUntil);
+  });
+  if (realtimeChannel && time - multiplayerLastSent > 80) {
+    multiplayerLastSent = time;
+    broadcastPlayerState().catch((error) => updateMultiplayerStatus(`Could not sync movement: ${error.message}`));
+  }
   threeRenderer.render(threeScene, threeCamera);
 }
 
 function isValidProject(project) {
   const validPoint = (point) => point && Number.isInteger(point.x) && Number.isInteger(point.z) &&
-    point.x >= 0 && point.x < 8 && point.z >= 0 && point.z < 8;
+    point.x >= 0 && point.x < WORLD_SIZE && point.z >= 0 && point.z < WORLD_SIZE;
   const allowedTypes = ["tree", "crystal", "platform", "rock", "character", "sword", "pickaxe", "shield", "hammer", "fishing-rod", "custom"];
   return Boolean(project && typeof project === "object" &&
     (project.title === undefined || (typeof project.title === "string" && project.title.length <= 32)) &&
     validPoint(project.player) && /^#[\da-f]{6}$/i.test(project.player.color || "") &&
     [project.player.skin, project.player.pants].every((color) => color === undefined || /^#[\da-f]{6}$/i.test(color)) &&
     ["none", "cap", "star", "headphones", undefined].includes(project.player.accessory) &&
-    Array.isArray(project.objects) && project.objects.length <= 80 &&
+    Array.isArray(project.objects) && project.objects.length <= MAX_WORLD_ITEMS &&
     project.objects.every((item) => item && allowedTypes.includes(item.type) &&
       validPoint(item) && (!item.id || (typeof item.id === "string" && item.id.length <= 64)) &&
       (item.type !== "custom" || isValidCustomItem(item))));
@@ -1164,6 +1483,76 @@ function normalizeCustomItems(items) {
     speed: item.speed,
     durability: item.durability
   }));
+}
+
+function riverCenterAt(x) {
+  return 25 - (x - 4) * .65 + Math.sin(x * .4) * 1.3;
+}
+
+function waterDistance(x, z) {
+  const lake = Math.max(0, (Math.hypot((x - 22) / 5.2, (z - 13) / 4.5) - 1) * 4.5);
+  const river = x < 4 || x > 29 ? Infinity : Math.max(0, Math.abs(z - riverCenterAt(x)) - 1.05);
+  return Math.min(lake, river);
+}
+
+function terrainAt(x, z) {
+  if (waterDistance(x, z) === 0) return "water";
+  if (waterDistance(x, z) < BEACH_WIDTH) return "sand";
+  return "grass";
+}
+
+function terrainMeshData(predicate, colorForCell, elevation) {
+  const positions = [];
+  const colors = [];
+  const corners = [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]];
+  for (let z = 0; z < WORLD_SIZE; z++) {
+    for (let x = 0; x < WORLD_SIZE; x++) {
+      const terrain = terrainAt(x + .5, z + .5);
+      if (!predicate(terrain)) continue;
+      const color = new THREE.Color(colorForCell(terrain, x, z));
+      for (const [offsetX, offsetZ] of corners) {
+        positions.push(x + offsetX, elevation, z + offsetZ);
+        colors.push(color.r, color.g, color.b);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addThreeTerrain(scene) {
+  const landGeometry = terrainMeshData(
+    () => true,
+    (terrain, x, z) => terrain === "water"
+      ? "#749d7b"
+      : terrain === "sand" ? ((x + z) % 2 ? "#e5c58b" : "#edd29b")
+        : ((x + z) % 2 ? "#87bd81" : "#91c887"),
+    0
+  );
+  const land = new THREE.Mesh(landGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }));
+  land.receiveShadow = true;
+  scene.add(land);
+
+  const waterGeometry = terrainMeshData((terrain) => terrain === "water", () => "#4baabc", .065);
+  const water = new THREE.Mesh(waterGeometry, new THREE.MeshStandardMaterial({
+    color: "#ffffff", vertexColors: true, roughness: .24, metalness: .12, transparent: true, opacity: .8,
+    side: THREE.DoubleSide
+  }));
+  water.receiveShadow = true;
+  scene.add(water);
+  threeWaterRipples = [];
+  for (let i = 0; i < 10; i++) {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.24, .3, 32),
+      new THREE.MeshBasicMaterial({ color: "#d8ffff", transparent: true, opacity: .28, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(17 + (i % 5) * 1.15, .075, 12 + Math.floor(i / 5) * 1.35);
+    ring.userData.ripple = i * .63;
+    scene.add(ring);
+    threeWaterRipples.push(ring);
+  }
 }
 
 function createDefaultProject() {
@@ -1248,6 +1637,7 @@ function setStudioMode(mode) {
     studioCollected = new Set();
     studioJumpVelocity = 0;
     studioHitUntil = 0;
+    studioActionKind = "";
     studioInput.clear();
     studioRunToggle = false;
     try {
@@ -1259,6 +1649,9 @@ function setStudioMode(mode) {
   } else {
     studioInput.clear();
     studioRunToggle = false;
+    clearTimeout(studioFishTimer);
+    if (realtimeChannel) leaveMultiplayerRoom().catch((error) =>
+      updateMultiplayerStatus(`Could not leave room cleanly: ${error.message}`));
   }
   studioMode = mode;
   studioStage.classList.toggle("play-mode", mode === "play");
@@ -1267,6 +1660,7 @@ function setStudioMode(mode) {
   document.querySelector("#stage-help").textContent = config.help;
   document.querySelector("#stage-help").hidden = mode === "play";
   document.querySelector("#play-controls").hidden = mode !== "play";
+  document.querySelector("#multiplayer-controls").hidden = mode !== "play";
   document.querySelector("#studio-play").textContent = config.button;
   studioPanel.classList.toggle("play-mode", mode === "play");
   drawStudioWorld();
@@ -1281,8 +1675,8 @@ function resizeWorldCanvas() {
     worldCanvas.height = Math.round(height * ratio);
   }
   worldContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-  studioTileSize = Math.min(28, Math.max(15, width / 18));
-  studioGroundY = Math.max(78, height * 0.21);
+  studioTileSize = Math.min(28, width / (WORLD_SIZE * 2.1), height / (WORLD_SIZE * 1.1));
+  studioGroundY = height * .08;
   resizeThreeWorld();
   drawStudioWorld();
 }
@@ -1526,12 +1920,14 @@ function drawStudioWorld() {
   }
 
   const half = studioTileSize;
-  for (let sum = 0; sum < 16; sum++) {
-    for (let x = 0; x < 8; x++) {
+  for (let sum = 0; sum < WORLD_SIZE * 2; sum++) {
+    for (let x = 0; x < WORLD_SIZE; x++) {
       const z = sum - x;
-      if (z < 0 || z > 7) continue;
+      if (z < 0 || z >= WORLD_SIZE) continue;
       const point = worldPoint(x + .5, z + .5);
-      const shade = (x + z) % 2 ? "#87bd81" : "#91c887";
+      const terrain = terrainAt(x + .5, z + .5);
+      const shade = terrain === "water" ? "#4baabc" : terrain === "sand" ? "#e5c58b"
+        : (x + z) % 2 ? "#87bd81" : "#91c887";
       drawDiamond(point.x, point.y, half * 2, half, shade, "#ffffff28");
     }
   }
@@ -1631,7 +2027,7 @@ function placeStudioItem(event) {
   const dy = (py - studioGroundY) / (studioTileSize * .5);
   const tileX = Math.floor((dx + dy) / 2);
   const tileZ = Math.floor((dy - dx) / 2);
-  if (tileX < 0 || tileX > 7 || tileZ < 0 || tileZ > 7) return;
+  if (tileX < 0 || tileX >= WORLD_SIZE || tileZ < 0 || tileZ >= WORLD_SIZE) return;
 
   if (studioTool === "character") {
     studioProject.player.x = tileX;
@@ -1667,9 +2063,9 @@ function placeStudioItem(event) {
       } : {})
     };
     if (existing >= 0) studioProject.objects.splice(existing, 1, item);
-    else if (studioProject.objects.length < 80) studioProject.objects.push(item);
+    else if (studioProject.objects.length < MAX_WORLD_ITEMS) studioProject.objects.push(item);
     else {
-      showToast("This world has reached the 80 item limit.");
+      showToast(`This world has reached the ${MAX_WORLD_ITEMS} item limit.`);
       return;
     }
   }
@@ -1679,8 +2075,8 @@ function placeStudioItem(event) {
 
 function moveStudioPlayer(dx, dz) {
   if (!studioProject || studioMode !== "play") return;
-  const nextX = Math.max(.28, Math.min(7.72, studioPlayer.x + dx));
-  const nextZ = Math.max(.28, Math.min(7.72, studioPlayer.z + dz));
+  const nextX = Math.max(.28, Math.min(WORLD_SIZE - .28, studioPlayer.x + dx));
+  const nextZ = Math.max(.28, Math.min(WORLD_SIZE - .28, studioPlayer.z + dz));
   const blocked = studioProject.objects.some((item) =>
     (item.type === "tree" || item.type === "rock") &&
     Math.hypot(nextX - item.x - .5, nextZ - item.z - .5) < .48
@@ -1741,8 +2137,8 @@ function exportStudioGame() {
 }
 
 function importStudioGame(file) {
-  if (!file || file.size > 1024 * 1024) {
-    showToast("Choose a Playroom game file under 1 MB.");
+  if (!file || file.size > MAX_WORLD_FILE_BYTES) {
+    showToast("Choose a Playroom game file under 45 MiB.");
     return;
   }
   const reader = new FileReader();
@@ -1881,6 +2277,26 @@ document.querySelector("[data-run]").addEventListener("click", (event) => {
   studioRunToggle = !studioRunToggle;
   event.currentTarget.setAttribute("aria-pressed", String(studioRunToggle));
 });
+document.querySelector("#multiplayer-create").addEventListener("click", () => {
+  const code = Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "A");
+  document.querySelector("#multiplayer-room").value = code;
+  joinMultiplayerRoom(code);
+});
+document.querySelector("#multiplayer-join").addEventListener("click", () => {
+  joinMultiplayerRoom(document.querySelector("#multiplayer-room").value);
+});
+document.querySelector("#multiplayer-room").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    joinMultiplayerRoom(event.currentTarget.value);
+  }
+});
+document.querySelector("#multiplayer-leave").addEventListener("click", () => {
+  leaveMultiplayerRoom().catch((error) => {
+    updateMultiplayerStatus(`Could not leave room: ${error.message}`);
+    showToast(`Could not leave multiplayer room: ${error.message}`);
+  });
+});
 document.querySelector("#account-trigger").addEventListener("click", () => {
   document.querySelector("#account-error").hidden = true;
   document.querySelector("#account-dialog").showModal();
@@ -1889,6 +2305,7 @@ document.querySelector("#sign-in-button").addEventListener("click", () => authen
 document.querySelector("#sign-up-button").addEventListener("click", () => authenticate("signup"));
 document.querySelector("#sign-out-button").addEventListener("click", async () => {
   try {
+    if (realtimeChannel) await leaveMultiplayerRoom();
     if (cloudSession?.access_token) await cloudFetch("/auth/v1/logout", { method: "POST" });
   } catch (error) {
     showToast(`Could not sign out cleanly: ${error.message}`);
@@ -1948,6 +2365,9 @@ document.querySelector("#save-avatar").addEventListener("click", async () => {
 studioDialog.addEventListener("close", () => {
   studioOpen = false;
   studioInput.clear();
+  clearTimeout(studioFishTimer);
+  if (realtimeChannel) leaveMultiplayerRoom().catch((error) =>
+    updateMultiplayerStatus(`Could not leave room cleanly: ${error.message}`));
   cancelAnimationFrame(studioFrame);
 });
 window.addEventListener("resize", resizeWorldCanvas);
