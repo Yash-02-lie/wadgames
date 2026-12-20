@@ -46,6 +46,42 @@ const starterGames = [
     rating: "4.9",
     plays: "3.1k",
     html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#7dd8ed,#d1f4ec);font:16px system-ui;color:#244b70}.wrap{text-align:center}h1{font-size:32px}.cloud{font-size:76px;transition:transform .2s}button{border:0;border-radius:12px;padding:13px 22px;background:#fff;color:#315679;font-weight:bold;font-size:16px;cursor:pointer}p{color:#496d84}</style></head><body><main class="wrap"><div class="cloud" id="cloud">☁️</div><h1>Cloud Hop</h1><p id="score">Hops: 0</p><button id="hop">Hop!</button></main><script>let n=0;document.querySelector("#hop").onclick=()=>{n++;const c=document.querySelector("#cloud");c.style.transform="translateY(-24px)";setTimeout(()=>c.style.transform="",170);document.querySelector("#score").textContent="Hops: "+n+" ☁️"}<\/script></body></html>`
+  },
+  {
+    id: "gem-rush",
+    title: "Gem Rush",
+    creator: "wadgames",
+    category: "arcade",
+    art: "💎",
+    icon: "💎",
+    colors: ["#790b13", "#e02b3a"],
+    rating: "5.0",
+    plays: "New",
+    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#42151b,#0e0708);font:16px system-ui;color:#fff0dc}.game{width:min(420px,92vw);text-align:center}.gems{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px auto}.gems button{height:68px;border:1px solid #790b13;border-radius:14px;background:#1a0c0e;font-size:34px;cursor:pointer;transition:transform .15s,background .15s}.gems button:hover{transform:translateY(-3px);background:#351116}p{color:#e4c9bd}button:focus-visible{outline:3px solid #e02b3a;outline-offset:2px}</style></head><body><main class="game"><div style="font-size:68px">💎</div><h1>Gem Rush</h1><p id="score">Tap gems to collect 10. Score: 0</p><div class="gems" id="gems"></div><p id="message" aria-live="polite">Ready? Find the sparkle!</p></main><script>let score=0;const tray=document.querySelector("#gems"),message=document.querySelector("#message");for(let i=0;i<12;i++){const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Gem "+(i+1));b.textContent=["💎","🔸","🔹"][Math.floor(Math.random()*3)];b.onclick=()=>{if(score>=10)return;score++;b.textContent="✨";b.disabled=true;document.querySelector("#score").textContent="Tap gems to collect 10. Score: "+score;if(score===10)message.textContent="You found them all! Treasure secured! 🎉"};tray.append(b)}<\/script></main></body></html>`
+  },
+  {
+    id: "rocky-run",
+    title: "Rocky Run",
+    creator: "wadgames",
+    category: "arcade",
+    art: "🏁",
+    icon: "🏃",
+    colors: ["#351116", "#e02b3a"],
+    rating: "5.0",
+    plays: "New",
+    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#251014,#0e0708);font:16px system-ui;color:#fff0dc}.game{width:min(540px,94vw);text-align:center}.track{position:relative;height:155px;margin:22px 0 15px;overflow:hidden;border:2px solid #790b13;border-radius:16px;background:linear-gradient(#301217 0 72%,#50353a 72%)}.track:after{content:"";position:absolute;left:0;right:0;bottom:19px;border-bottom:3px dashed #e4c9bd66}.runner,.rock,.flag{position:absolute;z-index:1;bottom:25px;font-size:40px;transition:left .2s,bottom .15s}.runner{left:7%}.runner.jump{bottom:94px}.rock{left:var(--rock);font-size:35px}.flag{right:4%;font-size:43px}button{padding:12px 22px;border:0;border-radius:10px;background:#e02b3a;color:#fff0dc;font-weight:700;font-size:15px;cursor:pointer}p{color:#e4c9bd}</style></head><body><main class="game"><h1>Rocky Run</h1><p id="status" aria-live="polite">Jump the rocks and reach the flag!</p><div class="track" id="track"><span class="runner" id="runner">🏃</span><span class="rock" id="rock">🪨</span><span class="flag">🏁</span></div><button id="jump" type="button">Jump / start</button><p>Space or tap Jump. Time your leap!</p></main><script>let step=0,running=false,jumping=false,timer=null;const runner=document.querySelector("#runner"),status=document.querySelector("#status"),rock=document.querySelector("#rock");const hazards=[4,8,12,16];function jump(){if(!running){running=true;step=0;status.textContent="Go! Jump the rocks!";timer=setInterval(tick,420)}jumping=true;runner.classList.add("jump");setTimeout(()=>{jumping=false;runner.classList.remove("jump")},650)}function tick(){step++;runner.style.left=Math.min(82,7+step*3.8)+"%";rock.style.setProperty("--rock",Math.min(83,7+Math.max(0,hazards.find(n=>n>=step)-step)*3.8)+"%");if(hazards.includes(step)&&!jumping){clearInterval(timer);running=false;status.textContent="Ouch! Tap Jump to try again."}else if(step>=20){clearInterval(timer);running=false;status.textContent="You made it! Flag reached! 🎉"}}document.querySelector("#jump").onclick=jump;document.addEventListener("keydown",e=>{if(e.code==="Space"){e.preventDefault();jump()}});<\/script></main></body></html>`
+  },
+  {
+    id: "bobber-bay",
+    title: "Bobber Bay",
+    creator: "wadgames",
+    category: "chill",
+    art: "🎣",
+    icon: "🐟",
+    colors: ["#351116", "#790b13"],
+    rating: "5.0",
+    plays: "New",
+    html: `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(#1a0c0e 0 44%,#17383d 44% 100%);font:16px system-ui;color:#fff0dc}.game{width:min(480px,92vw);text-align:center}.lake{position:relative;height:210px;margin:20px 0;border:2px solid #790b13;border-radius:20px;background:linear-gradient(#5b352f 0 18%,#317580 18% 100%);overflow:hidden}.wave{position:absolute;left:-15%;width:130%;height:26px;border-top:3px solid #a1e2dc77;border-radius:50%;animation:drift 4s linear infinite}.wave:nth-child(2){top:90px;animation-delay:-2s}.wave:nth-child(3){top:150px;animation-delay:-1s}.bobber{position:absolute;top:48%;left:50%;font-size:35px;transform:translateX(-50%);transition:top .2s}.bite{top:68%}.rod{position:absolute;top:4px;right:18%;font-size:48px;transform:rotate(-25deg)}@keyframes drift{to{transform:translateX(15%)}}button{padding:12px 22px;border:0;border-radius:10px;background:#e02b3a;color:#fff0dc;font-weight:700;font-size:15px;cursor:pointer}p{color:#e4c9bd}</style></head><body><main class="game"><h1>Bobber Bay</h1><p id="status" aria-live="polite">Cast your line and watch for a bite.</p><div class="lake"><span class="rod">🎣</span><span class="wave"></span><span class="wave"></span><span class="wave"></span><span class="bobber" id="bobber">🔴</span></div><button id="cast" type="button">Cast line</button><p id="score">Fish caught: 0</p></main><script>let score=0,biteTimer=0,ready=false,timeout=0;const status=document.querySelector("#status"),bobber=document.querySelector("#bobber"),button=document.querySelector("#cast");button.onclick=()=>{if(ready){score++;ready=false;clearTimeout(timeout);bobber.classList.remove("bite");status.textContent="Nice catch! Cast again.";document.querySelector("#score").textContent="Fish caught: "+score;button.textContent="Cast again";return}clearTimeout(timeout);ready=false;status.textContent="Line's in... wait for a bite.";button.textContent="Waiting...";biteTimer=900+Math.random()*1800;timeout=setTimeout(()=>{ready=true;bobber.classList.add("bite");status.textContent="BITE! Tap Reel it in now!";button.textContent="Reel it in!"},biteTimer);setTimeout(()=>{if(ready){ready=false;bobber.classList.remove("bite");status.textContent="The fish got away! Cast again.";button.textContent="Cast again"}},biteTimer+1400)};<\/script></main></body></html>`
   }
 ];
 
@@ -649,8 +685,10 @@ document.addEventListener("keydown", (event) => {
 const studioDialog = document.querySelector("#studio-dialog");
 const worldCanvas = document.querySelector("#world-canvas");
 const worldContext = worldCanvas.getContext("2d");
+const playCanvas = document.querySelector("#play-canvas");
 const studioName = document.querySelector("#project-name");
 const studioPanel = document.querySelector(".studio-panel");
+const studioStage = document.querySelector(".studio-stage");
 const studioModes = {
   edit: {
     label: "BUILD MODE",
@@ -678,9 +716,378 @@ let studioOpen = false;
 let studioFrame = 0;
 let studioPlayer = { x: 2, z: 2 };
 let studioCollected = new Set();
-let studioJumpUntil = 0;
 let studioTileSize = 24;
 let studioGroundY = 90;
+let threeRenderer = null;
+let threeScene = null;
+let threeCamera = null;
+let threePlayerRig = null;
+let threeWorldItems = [];
+let threeLastFrame = 0;
+let studioInput = new Set();
+let studioRunToggle = false;
+let studioJumpVelocity = 0;
+let studioLandingUntil = 0;
+let studioHitUntil = 0;
+let studioEquipped = "sword";
+let studioOrbitYaw = 0;
+let studioOrbitPitch = 0.28;
+let studioPointer = null;
+
+const studioEquipment = ["sword", "hammer", "pickaxe"];
+const studioKeyDirections = {
+  arrowup: "up", w: "up",
+  arrowdown: "down", s: "down",
+  arrowleft: "left", a: "left",
+  arrowright: "right", d: "right"
+};
+
+function makeThreeMaterial(color, options = {}) {
+  return new THREE.MeshStandardMaterial({ color, roughness: .78, ...options });
+}
+
+function addThreeMesh(parent, geometry, material, position, castShadow = true) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...position);
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function createThreeTool(type) {
+  const tool = new THREE.Group();
+  const wood = makeThreeMaterial("#936741");
+  const metal = makeThreeMaterial(type === "sword" ? "#dce8f4" : "#8994a2", { metalness: .72, roughness: .3 });
+  addThreeMesh(tool, new THREE.CylinderGeometry(.035, .045, .34, 8), wood, [0, -.16, 0]);
+  if (type === "sword") {
+    addThreeMesh(tool, new THREE.BoxGeometry(.045, .53, .09), metal, [0, -.58, 0]);
+    addThreeMesh(tool, new THREE.BoxGeometry(.24, .055, .11), makeThreeMaterial("#e9c66c", { metalness: .45 }), [0, -.36, 0]);
+  } else if (type === "hammer") {
+    addThreeMesh(tool, new THREE.BoxGeometry(.36, .17, .2), metal, [0, -.4, 0]);
+  } else {
+    addThreeMesh(tool, new THREE.BoxGeometry(.44, .1, .12), metal, [0, -.4, 0]);
+    addThreeMesh(tool, new THREE.BoxGeometry(.1, .2, .14), metal, [-.16, -.43, 0]);
+    addThreeMesh(tool, new THREE.BoxGeometry(.1, .2, .14), metal, [.16, -.43, 0]);
+  }
+  return tool;
+}
+
+function createThreeCharacter(avatar = {}, x = 0, z = 0, includeTools = false) {
+  const root = new THREE.Group();
+  const skin = makeThreeMaterial(avatar.skin || "#f2c5a5");
+  const shirt = makeThreeMaterial(avatar.color || avatar.shirt || "#a77cf4");
+  const pants = makeThreeMaterial(avatar.pants || "#42536b");
+  const hair = makeThreeMaterial("#563e39");
+  const white = makeThreeMaterial("#f4f1ff");
+  const torso = addThreeMesh(root, new THREE.BoxGeometry(.58, .7, .34), shirt, [0, 1.08, 0]);
+  torso.geometry.translate(0, 0, 0);
+  const head = addThreeMesh(root, new THREE.SphereGeometry(.24, 16, 12), skin, [0, 1.66, 0]);
+  addThreeMesh(root, new THREE.SphereGeometry(.245, 16, 10, 0, Math.PI * 2, 0, Math.PI * .48), hair, [0, 1.72, .015]);
+  addThreeMesh(root, new THREE.SphereGeometry(.032, 8, 8), white, [-.085, 1.67, -.218], false);
+  addThreeMesh(root, new THREE.SphereGeometry(.032, 8, 8), white, [.085, 1.67, -.218], false);
+  addThreeMesh(root, new THREE.SphereGeometry(.014, 8, 8), makeThreeMaterial("#333148"), [-.085, 1.67, -.246], false);
+  addThreeMesh(root, new THREE.SphereGeometry(.014, 8, 8), makeThreeMaterial("#333148"), [.085, 1.67, -.246], false);
+
+  const leftLeg = new THREE.Group();
+  leftLeg.position.set(-.17, .73, 0);
+  root.add(leftLeg);
+  addThreeMesh(leftLeg, new THREE.BoxGeometry(.19, .62, .2), pants, [0, -.29, 0]);
+  addThreeMesh(leftLeg, new THREE.BoxGeometry(.22, .12, .32), white, [0, -.59, -.055]);
+  const rightLeg = new THREE.Group();
+  rightLeg.position.set(.17, .73, 0);
+  root.add(rightLeg);
+  addThreeMesh(rightLeg, new THREE.BoxGeometry(.19, .62, .2), pants, [0, -.29, 0]);
+  addThreeMesh(rightLeg, new THREE.BoxGeometry(.22, .12, .32), white, [0, -.59, -.055]);
+
+  const leftArm = new THREE.Group();
+  leftArm.position.set(-.38, 1.36, 0);
+  root.add(leftArm);
+  addThreeMesh(leftArm, new THREE.BoxGeometry(.17, .56, .19), shirt, [0, -.25, 0]);
+  addThreeMesh(leftArm, new THREE.SphereGeometry(.09, 10, 8), skin, [0, -.55, 0]);
+  const rightArm = new THREE.Group();
+  rightArm.position.set(.38, 1.36, 0);
+  root.add(rightArm);
+  addThreeMesh(rightArm, new THREE.BoxGeometry(.17, .56, .19), shirt, [0, -.25, 0]);
+  addThreeMesh(rightArm, new THREE.SphereGeometry(.09, 10, 8), skin, [0, -.55, 0]);
+  const tools = Object.fromEntries(studioEquipment.map((type) => {
+    const tool = createThreeTool(type);
+    tool.position.set(0, -.57, -.025);
+    tool.visible = includeTools && type === studioEquipped;
+    rightArm.add(tool);
+    return [type, tool];
+  }));
+  if (avatar.accessory === "cap") {
+    addThreeMesh(root, new THREE.SphereGeometry(.25, 16, 8, 0, Math.PI * 2, 0, Math.PI * .26),
+      makeThreeMaterial("#ffd26e"), [0, 1.87, 0]);
+    addThreeMesh(root, new THREE.BoxGeometry(.38, .045, .16), makeThreeMaterial("#ffd26e"), [0, 1.79, -.1]);
+  } else if (avatar.accessory === "headphones") {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(.26, .035, 8, 20, Math.PI), makeThreeMaterial("#8ae4e0"));
+    band.position.set(0, 1.72, 0);
+    band.rotation.z = Math.PI;
+    root.add(band);
+    for (const side of [-1, 1]) addThreeMesh(root, new THREE.BoxGeometry(.07, .16, .12),
+      makeThreeMaterial("#8ae4e0"), [side * .25, 1.63, 0]);
+  } else if (avatar.accessory === "star") {
+    for (const side of [-1, 1]) addThreeMesh(root, new THREE.OctahedronGeometry(.07),
+      makeThreeMaterial("#fff1a7", { emissive: "#483c17" }), [side * .29, 1.75, -.02]);
+  }
+  root.position.set(x, 0, z);
+  root.userData.animation = {
+    leftArm, rightArm, leftLeg, rightLeg, torso, head, tools,
+    gaitBlend: 0, runBlend: 0, bodyBob: 0, hitBlend: 0, jumpBlend: 0, hasTools: includeTools
+  };
+  return root;
+}
+
+function createThreeWorldItem(item) {
+  const group = new THREE.Group();
+  const trunk = makeThreeMaterial("#79573e");
+  const leaf = makeThreeMaterial("#397f61");
+  if (item.type === "tree") {
+    addThreeMesh(group, new THREE.CylinderGeometry(.12, .17, 1.05, 8), trunk, [0, .52, 0]);
+    addThreeMesh(group, new THREE.SphereGeometry(.58, 12, 10), leaf, [0, 1.28, 0]);
+    addThreeMesh(group, new THREE.SphereGeometry(.34, 10, 8), makeThreeMaterial("#80c584"), [-.25, 1.43, -.12]);
+  } else if (item.type === "crystal") {
+    const gem = addThreeMesh(group, new THREE.OctahedronGeometry(.36, 0),
+      makeThreeMaterial("#69e4e6", { metalness: .22, roughness: .22, emissive: "#124c5a" }), [0, .42, 0]);
+    group.userData.bob = gem;
+  } else if (item.type === "platform") {
+    addThreeMesh(group, new THREE.BoxGeometry(.92, .3, .92), makeThreeMaterial("#d29a5b"), [0, .15, 0]);
+  } else if (item.type === "rock") {
+    const rock = addThreeMesh(group, new THREE.DodecahedronGeometry(.43, 0), makeThreeMaterial("#788697"), [0, .32, 0]);
+    rock.scale.set(1.15, .78, .92);
+  } else if (item.type === "character") {
+    group.add(createThreeCharacter({ color: item.color || "#f28ca9" }));
+  }
+  group.position.set(item.x + .5, 0, item.z + .5);
+  group.userData.worldItem = item;
+  return group;
+}
+
+function disposeThreeScene() {
+  if (!threeScene) return;
+  threeScene.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+    else object.material?.dispose();
+  });
+}
+
+function buildThreeWorld() {
+  if (!window.THREE) throw new Error("Three.js could not load from its CDN. Check your connection and reload the game.");
+  if (!threeRenderer) {
+    threeRenderer = new THREE.WebGLRenderer({ canvas: playCanvas, antialias: true, alpha: false });
+    threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    threeRenderer.shadowMap.enabled = true;
+    threeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    threeRenderer.setClearColor("#a8d7e8");
+  }
+  const width = Math.max(1, playCanvas.clientWidth);
+  const height = Math.max(1, playCanvas.clientHeight);
+  threeRenderer.setSize(width, height, false);
+  disposeThreeScene();
+  threeScene = new THREE.Scene();
+  threeScene.background = new THREE.Color("#a8d7e8");
+  threeScene.fog = new THREE.Fog("#c8e5de", 10, 24);
+  threeCamera = new THREE.PerspectiveCamera(54, width / height, .1, 80);
+
+  threeScene.add(new THREE.HemisphereLight("#eaf8ff", "#647957", 2.1));
+  const sun = new THREE.DirectionalLight("#fff1d0", 2.7);
+  sun.position.set(-5, 9, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  threeScene.add(sun);
+
+  const ground = addThreeMesh(threeScene, new THREE.PlaneGeometry(8, 8),
+    makeThreeMaterial("#91c887"), [4, -.04, 4], false);
+  ground.rotation.x = -Math.PI / 2;
+  const grid = new THREE.GridHelper(8, 8, "#ffffff77", "#ffffff3d");
+  grid.position.set(4, .005, 4);
+  threeScene.add(grid);
+  const horizon = new THREE.Mesh(new THREE.PlaneGeometry(200, 200),
+    makeThreeMaterial("#b2d49a", { side: THREE.DoubleSide }));
+  horizon.rotation.x = -Math.PI / 2;
+  horizon.position.set(4, -.08, 4);
+  threeScene.add(horizon);
+
+  threeWorldItems = studioProject.objects.map((item) => {
+    const object = createThreeWorldItem(item);
+    threeScene.add(object);
+    return object;
+  });
+  threePlayerRig = createThreeCharacter(studioProject.player, studioPlayer.x, studioPlayer.z, true);
+  threeScene.add(threePlayerRig);
+  studioOrbitYaw = 0;
+  studioOrbitPitch = .28;
+  threeLastFrame = 0;
+  resizeThreeWorld();
+}
+
+function refreshThreePlayerAvatar() {
+  if (studioMode !== "play" || !threeScene || !threePlayerRig) return;
+  const previous = threePlayerRig;
+  threePlayerRig = createThreeCharacter(studioProject.player, studioPlayer.x, studioPlayer.z, true);
+  threePlayerRig.position.y = studioPlayer.y || 0;
+  threePlayerRig.rotation.y = studioPlayer.facing || 0;
+  threeScene.remove(previous);
+  previous.traverse((object) => {
+    if (object.geometry) object.geometry.dispose();
+    if (Array.isArray(object.material)) object.material.forEach((material) => material.dispose());
+    else object.material?.dispose();
+  });
+  threeScene.add(threePlayerRig);
+}
+
+function resizeThreeWorld() {
+  if (!threeRenderer || !threeCamera || !playCanvas.clientWidth || !playCanvas.clientHeight) return;
+  const width = playCanvas.clientWidth;
+  const height = playCanvas.clientHeight;
+  threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  threeRenderer.setSize(width, height, false);
+  threeCamera.aspect = width / height;
+  threeCamera.updateProjectionMatrix();
+}
+
+function setEquippedItem(type) {
+  if (!studioEquipment.includes(type)) return;
+  studioEquipped = type;
+  if (threePlayerRig?.userData.animation) {
+    for (const [name, tool] of Object.entries(threePlayerRig.userData.animation.tools)) tool.visible = name === type;
+  }
+  document.querySelector("#equipped-label").textContent = `Equipped: ${type[0].toUpperCase()}${type.slice(1)}`;
+}
+
+function triggerStudioHit() {
+  if (studioMode !== "play") return;
+  studioHitUntil = performance.now() + 520;
+}
+
+function jumpStudioPlayer() {
+  if (studioMode === "play" && studioPlayer.y <= .001) studioJumpVelocity = 5.1;
+}
+
+function animateThreeCharacter(rig, state, time, hitType = "sword") {
+  const animation = rig.userData.animation;
+  if (!animation) return;
+  const { leftArm, rightArm, leftLeg, rightLeg, torso, head, tools } = animation;
+  const moving = state === "walk" || state === "run";
+  animation.runBlend = THREE.MathUtils.damp(animation.runBlend, state === "run" ? 1 : 0, 9, .016);
+  const speed = .62 + animation.runBlend * .38;
+  const gait = Math.sin(time * (.011 + animation.runBlend * .007));
+  const gaitBlend = moving ? 1 : 0;
+  animation.gaitBlend = THREE.MathUtils.damp(animation.gaitBlend, gaitBlend, 11, .016);
+  animation.jumpBlend = THREE.MathUtils.damp(animation.jumpBlend, state === "jump" ? 1 : 0, 13, .016);
+  const hitActive = state.startsWith("hit-");
+  animation.hitBlend = THREE.MathUtils.damp(animation.hitBlend, hitActive ? 1 : 0, 16, .016);
+  const hitProgress = hitActive ? Math.max(0, Math.min(1, (studioHitUntil - time) / 520)) : 0;
+  const swing = Math.sin((1 - hitProgress) * Math.PI);
+  const walkAngle = gait * .72 * animation.gaitBlend * speed;
+  leftLeg.rotation.x = walkAngle;
+  rightLeg.rotation.x = -walkAngle;
+  leftArm.rotation.x = -walkAngle * .65;
+  rightArm.rotation.x = walkAngle * .45;
+  rightArm.rotation.z = 0;
+  if (hitActive || animation.hitBlend > .02) {
+    if (hitType === "sword") {
+      rightArm.rotation.x += -.65 - swing * .9 * animation.hitBlend;
+      rightArm.rotation.z += -.15 - swing * .8 * animation.hitBlend;
+    } else if (hitType === "hammer") {
+      rightArm.rotation.x += -.2 - swing * 1.75 * animation.hitBlend;
+      rightArm.rotation.z += .14 * animation.hitBlend;
+    } else {
+      rightArm.rotation.x += -.45 - swing * 1.3 * animation.hitBlend;
+      rightArm.rotation.z += -.25 - swing * .38 * animation.hitBlend;
+    }
+  }
+  const jump = animation.jumpBlend;
+  const bob = moving ? Math.abs(gait) * .08 * animation.gaitBlend : Math.sin(time * .002) * .018;
+  torso.position.y = 1.08 + bob + jump * .04;
+  leftLeg.rotation.x -= jump * .25;
+  rightLeg.rotation.x -= jump * .25;
+  leftArm.rotation.x -= jump * .35;
+  rightArm.rotation.x -= jump * .35;
+  head.position.y = 1.66 + bob * .45;
+  if (animation.hasTools) {
+    for (const [name, tool] of Object.entries(tools)) tool.visible = name === hitType;
+  }
+}
+
+function updateThreeWorld(time) {
+  if (!threeRenderer || !threeScene || !threeCamera || studioMode !== "play") return;
+  const delta = threeLastFrame ? Math.min((time - threeLastFrame) / 1000, .05) : 1 / 60;
+  threeLastFrame = time;
+  const inputX = Number(studioInput.has("right")) - Number(studioInput.has("left"));
+  const inputZ = Number(studioInput.has("down")) - Number(studioInput.has("up"));
+  const length = Math.hypot(inputX, inputZ) || 1;
+  const horizontal = inputX / length;
+  const forward = -inputZ / length;
+  const viewYaw = (studioPlayer.facing || 0) + studioOrbitYaw;
+  const moveX = horizontal * Math.cos(viewYaw) - forward * Math.sin(viewYaw);
+  const moveZ = -horizontal * Math.sin(viewYaw) - forward * Math.cos(viewYaw);
+  const moving = inputX !== 0 || inputZ !== 0;
+  const running = studioRunToggle || studioInput.has("shift");
+  const speed = running ? 4.2 : 2.35;
+  if (moving) {
+    studioPlayer.facing = Math.atan2(-moveX, -moveZ);
+    const nextX = THREE.MathUtils.clamp(studioPlayer.x + moveX * speed * delta, .28, 7.72);
+    const nextZ = THREE.MathUtils.clamp(studioPlayer.z + moveZ * speed * delta, .28, 7.72);
+    const blockedAt = (x, z) => studioProject.objects.some((item) =>
+      (item.type === "tree" || item.type === "rock") &&
+      Math.hypot(x - item.x - .5, z - item.z - .5) < .48
+    );
+    if (!blockedAt(nextX, studioPlayer.z)) studioPlayer.x = nextX;
+    if (!blockedAt(studioPlayer.x, nextZ)) studioPlayer.z = nextZ;
+  }
+  const wasAirborne = studioPlayer.y > 0;
+  studioPlayer.y = Math.max(0, (studioPlayer.y || 0) + studioJumpVelocity * delta);
+  studioJumpVelocity -= 14 * delta;
+  if (studioPlayer.y === 0 && studioJumpVelocity < 0) {
+    if (wasAirborne) studioLandingUntil = time + 180;
+    studioJumpVelocity = 0;
+  }
+  if (threePlayerRig) {
+    threePlayerRig.position.set(studioPlayer.x, studioPlayer.y, studioPlayer.z);
+    if (moving) threePlayerRig.rotation.y = studioPlayer.facing;
+  }
+  for (const object of threeWorldItems) {
+    const item = object.userData.worldItem;
+    if (!item) continue;
+    if (item.type === "crystal") {
+      object.position.y = Math.sin(time * .003 + item.x) * .07;
+      object.rotation.y = time * .0012;
+    }
+    if (item.type === "crystal" && Math.hypot(studioPlayer.x - item.x - .5, studioPlayer.z - item.z - .5) < .45 &&
+        !studioCollected.has(item.id)) {
+      studioCollected.add(item.id);
+      object.visible = false;
+      showToast(studioCollected.size === 1 ? "Gem collected! ✨" : `${studioCollected.size} gems collected! ✨`);
+    }
+    if (item.type === "character" && object.children[0]) {
+      const animation = object.children[0].userData.animation;
+      if (animation) animateThreeCharacter(object.children[0], "idle", time);
+    }
+  }
+  const hitActive = time < studioHitUntil;
+  const jumping = studioPlayer.y > .001;
+  const state = jumping ? "jump" : hitActive ? `hit-${studioEquipped}` : moving ? (running ? "run" : "walk") : "idle";
+  if (threePlayerRig) animateThreeCharacter(threePlayerRig, state, time, studioEquipped);
+  if (threePlayerRig && time < studioLandingUntil) {
+    const land = (studioLandingUntil - time) / 180;
+    threePlayerRig.scale.set(1 + .08 * (1 - land), 1 - .12 * (1 - land), 1 + .08 * (1 - land));
+  } else if (threePlayerRig) {
+    threePlayerRig.scale.set(1, 1, 1);
+  }
+
+  const heading = (studioPlayer.facing || 0) + studioOrbitYaw;
+  const distance = 4.8;
+  const cameraOffset = new THREE.Vector3(Math.sin(heading) * distance, 2.35 + studioOrbitPitch * 2, Math.cos(heading) * distance);
+  const desired = new THREE.Vector3(studioPlayer.x, studioPlayer.y + 1.0, studioPlayer.z).add(cameraOffset);
+  threeCamera.position.lerp(desired, 1 - Math.exp(-7 * delta));
+  threeCamera.lookAt(studioPlayer.x, studioPlayer.y + 1.05, studioPlayer.z);
+  threeRenderer.render(threeScene, threeCamera);
+}
 
 function isValidProject(project) {
   const validPoint = (point) => point && Number.isInteger(point.x) && Number.isInteger(point.z) &&
@@ -762,7 +1169,26 @@ function openStudio(project) {
 }
 
 function setStudioMode(mode) {
+  studioStage.classList.toggle("play-mode", mode === "play");
+  if (mode === "play") {
+    studioPlayer = { x: studioProject.player.x + .5, z: studioProject.player.z + .5, y: 0, facing: 0 };
+    studioCollected = new Set();
+    studioJumpVelocity = 0;
+    studioHitUntil = 0;
+    studioInput.clear();
+    studioRunToggle = false;
+    try {
+      buildThreeWorld();
+    } catch (error) {
+      showToast(error.message);
+      mode = "edit";
+    }
+  } else {
+    studioInput.clear();
+    studioRunToggle = false;
+  }
   studioMode = mode;
+  studioStage.classList.toggle("play-mode", mode === "play");
   const config = studioModes[mode];
   document.querySelector("#stage-mode").textContent = config.label;
   document.querySelector("#stage-help").textContent = config.help;
@@ -770,10 +1196,6 @@ function setStudioMode(mode) {
   document.querySelector("#play-controls").hidden = mode !== "play";
   document.querySelector("#studio-play").textContent = config.button;
   studioPanel.classList.toggle("play-mode", mode === "play");
-  if (studioProject && mode === "play") {
-    studioPlayer = { x: studioProject.player.x, z: studioProject.player.z };
-    studioCollected = new Set();
-  }
   drawStudioWorld();
 }
 
@@ -788,6 +1210,7 @@ function resizeWorldCanvas() {
   worldContext.setTransform(ratio, 0, 0, ratio, 0, 0);
   studioTileSize = Math.min(28, Math.max(15, width / 18));
   studioGroundY = Math.max(78, height * 0.21);
+  resizeThreeWorld();
   drawStudioWorld();
 }
 
@@ -991,7 +1414,7 @@ function drawBuddy(x, y, color, time, jump = 0, facing = 0, avatar = {}) {
 }
 
 function drawStudioWorld() {
-  if (!worldContext || !studioProject || !worldCanvas.clientWidth || !worldCanvas.clientHeight) return;
+  if (!worldContext || !studioProject || studioMode !== "edit" || !worldCanvas.clientWidth || !worldCanvas.clientHeight) return;
   const ctx = worldContext;
   const width = worldCanvas.clientWidth;
   const height = worldCanvas.clientHeight;
@@ -1043,9 +1466,7 @@ function drawStudioWorld() {
   for (const actor of actors) {
     const point = worldPoint(actor.x + .5, actor.z + .5);
     if (actor.isPlayer) {
-      const jump = studioMode === "play" ? Math.max(0, Math.sin(Math.PI * (studioJumpUntil - time) / 420) * 26) : 0;
-      const facing = studioPlayer.facing || 0;
-      drawBuddy(point.x, point.y, actor.color, time, jump, facing, actor.avatar);
+      drawBuddy(point.x, point.y, actor.color, time, 0, 0, actor.avatar);
     } else {
       drawWorldObject(actor, point.x, point.y, time);
     }
@@ -1054,7 +1475,8 @@ function drawStudioWorld() {
 
 function studioLoop(time) {
   if (!studioOpen) return;
-  drawStudioWorld();
+  if (studioMode === "play") updateThreeWorld(time);
+  else drawStudioWorld();
   studioFrame = requestAnimationFrame(studioLoop);
 }
 
@@ -1111,15 +1533,17 @@ function placeStudioItem(event) {
 
 function moveStudioPlayer(dx, dz) {
   if (!studioProject || studioMode !== "play") return;
-  const nextX = Math.max(0, Math.min(7, studioPlayer.x + dx));
-  const nextZ = Math.max(0, Math.min(7, studioPlayer.z + dz));
+  const nextX = Math.max(.28, Math.min(7.72, studioPlayer.x + dx));
+  const nextZ = Math.max(.28, Math.min(7.72, studioPlayer.z + dz));
   const blocked = studioProject.objects.some((item) =>
-    (item.type === "tree" || item.type === "rock") && item.x === nextX && item.z === nextZ
+    (item.type === "tree" || item.type === "rock") &&
+    Math.hypot(nextX - item.x - .5, nextZ - item.z - .5) < .48
   );
   if (blocked) return;
-  studioPlayer = { ...studioPlayer, x: nextX, z: nextZ, facing: dx === 0 ? 0 : Math.sign(dx) };
+  studioPlayer = { ...studioPlayer, x: nextX, z: nextZ, facing: Math.atan2(-dx, -dz) };
   for (const item of studioProject.objects) {
-    if (item.type === "crystal" && item.x === nextX && item.z === nextZ && !studioCollected.has(item.id)) {
+    if (item.type === "crystal" && Math.hypot(nextX - item.x - .5, nextZ - item.z - .5) < .45 &&
+        !studioCollected.has(item.id)) {
       studioCollected.add(item.id);
       const count = studioCollected.size;
       showToast(count === 1 ? "Gem collected! ✨" : `${count} gems collected! ✨`);
@@ -1194,6 +1618,9 @@ function importStudioGame(file) {
 document.querySelectorAll(".studio-trigger").forEach((button) => {
   button.addEventListener("click", () => openStudio());
 });
+document.querySelector("#hero-play").addEventListener("click", () => {
+  openGame(starterGames.find((game) => game.id === "gem-rush"));
+});
 document.querySelectorAll(".tool-button").forEach((button) => {
   button.addEventListener("click", () => {
     studioTool = button.dataset.tool;
@@ -1207,6 +1634,24 @@ document.querySelectorAll(".tool-button").forEach((button) => {
   });
 });
 worldCanvas.addEventListener("click", placeStudioItem);
+playCanvas.addEventListener("pointerdown", (event) => {
+  if (studioMode !== "play") return;
+  studioPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  playCanvas.setPointerCapture(event.pointerId);
+  event.preventDefault();
+});
+playCanvas.addEventListener("pointermove", (event) => {
+  if (!studioPointer || studioPointer.id !== event.pointerId || studioMode !== "play") return;
+  studioOrbitYaw -= (event.clientX - studioPointer.x) * .006;
+  studioOrbitPitch = THREE.MathUtils.clamp(studioOrbitPitch + (event.clientY - studioPointer.y) * .004, .08, .9);
+  studioPointer.x = event.clientX;
+  studioPointer.y = event.clientY;
+});
+function releaseStudioPointer(event) {
+  if (studioPointer?.id === event.pointerId) studioPointer = null;
+}
+playCanvas.addEventListener("pointerup", releaseStudioPointer);
+playCanvas.addEventListener("pointercancel", releaseStudioPointer);
 document.querySelector("#buddy-color").addEventListener("input", (event) => {
   if (!studioProject) return;
   studioProject.player.color = event.target.value;
@@ -1226,13 +1671,29 @@ document.querySelector("#project-input").addEventListener("change", (event) => {
 });
 document.querySelector("#studio-close").addEventListener("click", () => studioDialog.close());
 document.querySelectorAll("[data-move]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const [dx, dz] = button.dataset.move.split(",").map(Number);
-    moveStudioPlayer(dx, dz);
+  const [dx, dz] = button.dataset.move.split(",").map(Number);
+  const direction = dx < 0 ? "left" : dx > 0 ? "right" : dz < 0 ? "up" : "down";
+  button.addEventListener("pointerdown", (event) => {
+    if (studioMode !== "play") return;
+    event.preventDefault();
+    studioInput.add(direction);
+    button.setPointerCapture(event.pointerId);
+  });
+  const stopDirection = () => studioInput.delete(direction);
+  button.addEventListener("pointerup", stopDirection);
+  button.addEventListener("pointercancel", stopDirection);
+  button.addEventListener("lostpointercapture", stopDirection);
+  button.addEventListener("click", (event) => {
+    if (event.detail === 0 && studioMode === "play") moveStudioPlayer(dx, dz);
   });
 });
 document.querySelector("[data-jump]").addEventListener("click", () => {
-  studioJumpUntil = performance.now() + 420;
+  jumpStudioPlayer();
+});
+document.querySelector("[data-use]").addEventListener("click", triggerStudioHit);
+document.querySelector("[data-run]").addEventListener("click", (event) => {
+  studioRunToggle = !studioRunToggle;
+  event.currentTarget.setAttribute("aria-pressed", String(studioRunToggle));
 });
 document.querySelector("#account-trigger").addEventListener("click", () => {
   document.querySelector("#account-error").hidden = true;
@@ -1286,6 +1747,7 @@ document.querySelector("#save-avatar").addEventListener("click", async () => {
     await savePlayerProfile();
     if (studioProject) {
       studioProject.player = { ...studioProject.player, ...playerProfile.avatar, color: playerProfile.avatar.shirt };
+      refreshThreePlayerAvatar();
       drawStudioWorld();
     }
     showToast("Your character is saved!");
@@ -1295,26 +1757,35 @@ document.querySelector("#save-avatar").addEventListener("click", async () => {
 });
 studioDialog.addEventListener("close", () => {
   studioOpen = false;
+  studioInput.clear();
   cancelAnimationFrame(studioFrame);
 });
 window.addEventListener("resize", resizeWorldCanvas);
 document.addEventListener("keydown", (event) => {
-  if (!studioDialog.open || studioMode !== "play" || event.target instanceof HTMLInputElement) return;
+  if (!studioDialog.open || studioMode !== "play" ||
+      event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
+      event.target instanceof HTMLSelectElement) return;
   const key = event.key.toLowerCase();
-  const moves = {
-    arrowup: [0, -1], w: [0, -1],
-    arrowdown: [0, 1], s: [0, 1],
-    arrowleft: [-1, 0], a: [-1, 0],
-    arrowright: [1, 0], d: [1, 0]
-  };
-  if (moves[key]) {
+  if (studioKeyDirections[key]) {
+    studioInput.add(studioKeyDirections[key]);
     event.preventDefault();
-    moveStudioPlayer(...moves[key]);
+  } else if (key === "shift") {
+    studioInput.add("shift");
   } else if (event.code === "Space") {
     event.preventDefault();
-    studioJumpUntil = performance.now() + 420;
+    if (!event.repeat) jumpStudioPlayer();
+  } else if (key === "f") {
+    if (!event.repeat) triggerStudioHit();
+  } else if (/^[1-3]$/.test(key)) {
+    setEquippedItem(studioEquipment[Number(key) - 1]);
   }
 });
+document.addEventListener("keyup", (event) => {
+  const key = event.key.toLowerCase();
+  if (studioKeyDirections[key]) studioInput.delete(studioKeyDirections[key]);
+  if (key === "shift") studioInput.delete("shift");
+});
+window.addEventListener("blur", () => studioInput.clear());
 
 loadUploads();
 loadBuiltGames();
