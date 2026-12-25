@@ -1,7 +1,6 @@
 import * as THREE from "three";
-import { createStudio } from "./studio/studio.js";
-import { createDefaultWorld, loadWorld, saveWorld } from "./world/world-data.js";
-import "../styles.css";
+import { createStudio } from "./studio.js";
+import { createDefaultWorld, loadWorld, saveWorld } from "./world-data.js";
 
 const viewport = document.querySelector("#viewport");
 const studio = createStudio(THREE, viewport);
