@@ -43,6 +43,8 @@ export function createStudio(THREE, container) {
   let isDragging = false;
   let lastPointer = { x: 0, y: 0 };
   let playMode = false;
+  let placementType = null;
+  let placementCallback = () => {};
 
   function resize() {
     const width = container.clientWidth || 1;
@@ -110,8 +112,22 @@ export function createStudio(THREE, container) {
     const hits = raycaster.intersectObjects(worldGroup.children, true);
     const root = hits.length ? findObjectRoot(hits[0].object) : null;
     const id = root?.userData.objectId ?? null;
-    select(id);
-    selectionCallback(id);
+
+    if (id) {
+      select(id);
+      selectionCallback(id);
+      return;
+    }
+
+    if (placementType) {
+      raycaster.setFromCamera(pointer, camera);
+      const groundHit = raycaster.intersectObject(ground, false)[0];
+      if (groundHit) placementCallback(placementType, groundHit.point);
+      return;
+    }
+
+    select(null);
+    selectionCallback(null);
   }
   let orbit = { active: false, pointerId: null, x: 0, y: 0, theta: Math.PI / 4, phi: 1.05, radius: 15 };
   function updateCamera() {
@@ -157,6 +173,8 @@ export function createStudio(THREE, container) {
     setWorld,
     select,
     onSelect(callback) { selectionCallback = callback; },
+    setPlacementType(type) { placementType = type; },
+    onPlace(callback) { placementCallback = callback; },
     resetCamera() { orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: 15 }; updateCamera(); },
     setPlayMode(value) { playMode = value; },
     dispose() {
