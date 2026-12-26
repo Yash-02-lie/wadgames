@@ -53,9 +53,9 @@ studio.onPlace((type, point) => {
     id: crypto.randomUUID(),
     type,
     position: [
-      Math.round(point.x * 2) / 2,
-      type === "tree" ? 0 : type === "platform" ? 0.175 : 0.5,
-      Math.round(point.z * 2) / 2
+      point.x,
+      type === "tree" ? 0 : type === "platform" ? 0.175 : type === "rock" ? 0.7 : 0.5,
+      point.z
     ],
     rotation: [0, 0, 0],
     scale: type === "platform" ? [3, 0.35, 3] : [1, 1, 1],
