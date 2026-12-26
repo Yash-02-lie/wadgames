@@ -33,23 +33,52 @@ function updateSelected(patch) {
   studio.select(selectedId);
   refreshSelection();
 }
+const placementHint = document.querySelector("#viewport-hint");
+let activePlacementType = null;
+
 document.querySelectorAll("[data-add]").forEach(button => {
   button.addEventListener("click", () => {
-    const type = button.dataset.add;
-    const item = {
-      id: crypto.randomUUID(),
-      type,
-      position: [Math.round(Math.random() * 4 - 2), type === "tree" ? 0 : 0.5, Math.round(Math.random() * 4 - 2)],
-      rotation: [0, 0, 0],
-      scale: type === "platform" ? [3, 0.35, 3] : [1, 1, 1],
-      color: ({ block: "#f59e0b", tree: "#22a06b", rock: "#8792a5", platform: "#b77945" })[type]
-    };
-    world.objects.push(item);
-    selectedId = item.id;
-    renderWorld();
-    studio.select(selectedId);
+    activePlacementType = button.dataset.add;
+    studio.setPlacementType(activePlacementType);
+    document.querySelectorAll("[data-add]").forEach(item => {
+      item.classList.toggle("primary", item === button);
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    placementHint.textContent = "Placing " + activePlacementType + " · Click an empty spot on the ground · Press Escape to cancel";
   });
 });
+
+studio.onPlace((type, point) => {
+  const item = {
+    id: crypto.randomUUID(),
+    type,
+    position: [
+      Math.round(point.x * 2) / 2,
+      type === "tree" ? 0 : type === "platform" ? 0.175 : 0.5,
+      Math.round(point.z * 2) / 2
+    ],
+    rotation: [0, 0, 0],
+    scale: type === "platform" ? [3, 0.35, 3] : [1, 1, 1],
+    color: ({ block: "#f59e0b", tree: "#22a06b", rock: "#8792a5", platform: "#b77945" })[type]
+  };
+  world.objects.push(item);
+  selectedId = item.id;
+  renderWorld();
+  studio.select(selectedId);
+  placementHint.textContent = "Placed " + type + " · Click another spot to place more, or choose another object";
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !activePlacementType) return;
+  activePlacementType = null;
+  studio.setPlacementType(null);
+  document.querySelectorAll("[data-add]").forEach(item => {
+    item.classList.remove("primary");
+    item.setAttribute("aria-pressed", "false");
+  });
+  placementHint.textContent = "Drag to orbit · Scroll to zoom · Click an object to select";
+});
+
 studio.onSelect(id => { selectedId = id; refreshSelection(); });
 document.querySelector("#delete-button").addEventListener("click", () => {
   world.objects = world.objects.filter(item => item.id !== selectedId);
