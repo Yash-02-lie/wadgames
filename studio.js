@@ -109,25 +109,17 @@ export function createStudio(THREE, container) {
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(worldGroup.children, true);
-    const root = hits.length ? findObjectRoot(hits[0].object) : null;
-    const id = root?.userData.objectId ?? null;
-
-    if (id) {
-      select(id);
-      selectionCallback(id);
-      return;
-    }
-
     if (placementType) {
-      raycaster.setFromCamera(pointer, camera);
       const groundHit = raycaster.intersectObject(ground, false)[0];
       if (groundHit) placementCallback(placementType, groundHit.point);
       return;
     }
 
-    select(null);
-    selectionCallback(null);
+    const hits = raycaster.intersectObjects(worldGroup.children, true);
+    const root = hits.length ? findObjectRoot(hits[0].object) : null;
+    const id = root?.userData.objectId ?? null;
+    select(id);
+    selectionCallback(id);
   }
   let orbit = { active: false, pointerId: null, x: 0, y: 0, theta: Math.PI / 4, phi: 1.05, radius: 15 };
   function updateCamera() {
