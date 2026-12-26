@@ -1,89 +1,274 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#111827" />
-    <link rel="stylesheet" href="./styles.css" />
-    <title>Playroom Studio</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0E0708">
+    <title>Playroom — tiny games, big fun</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+      window.PLAYROOM_CONFIG = {
+        url: "",
+        anonKey: ""
+      };
+    </script>
   </head>
   <body>
-    <div id="studio" class="studio">
-      <header class="topbar">
-        <a class="brand" href="./">PLAYROOM <span>STUDIO</span></a>
-        <input id="world-name" class="world-name" value="My first world" aria-label="World name" />
-        <div class="top-actions">
-          <button id="save-button" class="button button-quiet">Save</button>
-          <button id="play-button" class="button button-primary">▶ Play</button>
-          <a class="button button-quiet" href="./games/moonlight-grove.html">✦ Moonlight Grove</a>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Playroom home">
+        <span class="brand-mark">P</span>
+        <span>playroom</span>
+      </a>
+      <label class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search games, creators, or types" aria-label="Search games, creators, or game types" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <button class="button button-secondary studio-trigger" type="button">
+        <span aria-hidden="true">✦</span> Create
+      </button>
+      <button class="button button-secondary" id="account-trigger" type="button">Sign in</button>
+      <button class="button button-primary upload-trigger" type="button">
+        <span aria-hidden="true">＋</span> Import game
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live-dot"></span> SMALL GAMES. BIG CHARACTERS.</p>
+          <h1>Small games.<br><span>Big characters.</span></h1>
+          <p class="hero-description" id="featured-game-description">Featured now: Gem Rush. Find your next favorite every three seconds.</p>
+          <div class="hero-actions">
+            <button class="button button-primary hero-play" id="hero-play" type="button"><span aria-hidden="true">▶</span> Play Gem Rush</button>
+            <button class="button button-light" id="explore-button" type="button">Browse games <span aria-hidden="true">↘</span></button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="hero-cube"><span></span></div>
+          <div class="spark spark-one">✦</div>
+          <div class="spark spark-two">✳</div>
+          <div class="hero-sticker" id="hero-sticker">GEM<br>RUSH</div>
+        </div>
+        <div class="hero-pagination" id="hero-pagination" aria-label="Featured game"><span class="active"></span><span></span><span></span><span></span><span></span></div>
+      </section>
+
+      <section class="games-section" id="games">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow muted">FIVE WORLDS TO JUMP INTO</p>
+            <h2>Play something great <span class="heading-spark">✳</span></h2>
+            <p class="recommendation-note" id="recommendation-note">New favorites rotate every few seconds. Pick one and jump straight in.</p>
+          </div>
+        </div>
+        <div class="game-grid" id="game-grid" aria-live="polite"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          <span class="empty-icon">?</span>
+          <h3>No games found</h3>
+          <p>Try a different search, or build and publish a world of your own.</p>
+          <button class="button button-primary studio-trigger" type="button">Create a game</button>
+        </div>
+      </section>
+
+      <section class="upload-banner">
+        <div class="banner-star" aria-hidden="true">✦</div>
+        <div>
+          <p class="eyebrow">MADE SOMETHING FUN?</p>
+          <h2>Make a tiny world of your own.</h2>
+          <p>Build a 3D-style game with friendly characters and objects, then publish it for other players.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand footer-brand" href="#"><span class="brand-mark">P</span><span>playroom</span></a>
+      <p>A little corner of the internet for games.</p>
+      <span class="footer-note">Prototype · Games run in a sandbox</span>
+    </footer>
+
+    <input id="file-input" type="file" accept=".playroom,application/json,.json" hidden>
+    <input id="project-input" type="file" accept=".playroom,application/json,.json" hidden>
+
+    <dialog id="upload-dialog" class="dialog upload-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Close upload dialog">×</button></form>
+      <div class="dialog-content">
+        <p class="eyebrow muted">SHARE A LITTLE JOY</p>
+        <h2>Bring your game</h2>
+        <p class="dialog-description">Import a Playroom world file (.playroom). Game files contain only world data—no executable code.</p>
+        <button class="dropzone" id="choose-file" type="button">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <strong>Choose a Playroom game file</strong>
+          <span>or drop it here · up to 45 MiB</span>
+        </button>
+        <p class="upload-error" id="upload-error" role="alert" hidden></p>
+        <p class="privacy-note"><span aria-hidden="true">⌑</span> No scripts are imported or executed.</p>
+      </div>
+    </dialog>
+
+    <dialog id="play-dialog" class="dialog play-dialog">
+      <div class="play-header">
+        <div class="play-title">
+          <span class="play-title-icon" id="play-icon">✦</span>
+          <div><p class="eyebrow muted">NOW PLAYING</p><h2 id="play-title">Game title</h2></div>
+        </div>
+        <button class="icon-button play-close" aria-label="Close game" type="button">×</button>
+      </div>
+      <div class="game-frame-wrap"><iframe id="game-frame" title="Game" sandbox="allow-scripts"></iframe></div>
+      <div class="portrait-notice play-portrait-notice" aria-live="polite">Rotate your device to landscape to play.</div>
+      <div class="play-footer"><span>Running in a sandbox for safety</span><button class="text-button play-close" type="button">Back to games</button></div>
+    </dialog>
+
+    <dialog id="studio-dialog" class="dialog studio-dialog">
+      <header class="studio-header">
+        <a class="brand studio-brand" href="#" aria-label="Playroom studio"><span class="brand-mark">P</span><span>world studio</span></a>
+        <label class="studio-name-label"><span class="sr-only">Game name</span><input id="project-name" type="text" maxlength="32" value="My little world" aria-label="Game name"></label>
+        <div class="studio-actions">
+          <button class="studio-action" id="studio-import" type="button">Import</button>
+          <button class="studio-action" id="studio-export" type="button">Export</button>
+          <button class="studio-action" id="studio-save" type="button">Save</button>
+          <button class="studio-action" id="studio-publish" type="button">Publish</button>
+          <button class="studio-action studio-play" id="studio-play" type="button"><span aria-hidden="true">▶</span> Play</button>
+          <button class="icon-button" id="studio-close" type="button" aria-label="Close studio">×</button>
         </div>
       </header>
-
-      <main class="workspace">
-        <section class="viewport-wrap" aria-label="3D world editor">
-          <div id="viewport" class="viewport"></div>
-          <div class="viewport-hint" id="viewport-hint">Drag to orbit · Scroll to zoom · Click an object to select</div>
-          <div class="mode-pill" id="mode-pill">EDIT MODE</div>
+      <div class="studio-layout">
+        <section class="studio-stage" aria-label="3D-style game world editor">
+          <canvas id="world-canvas" aria-label="Your 144 by 144 game world. Click a tile to place the selected item."></canvas>
+          <canvas id="play-canvas" aria-label="Three-dimensional game world. Drag to rotate the camera."></canvas>
+          <div class="stage-label"><span class="live-dot"></span><span id="stage-mode">BUILD MODE</span></div>
+          <div class="game-menu">
+            <button type="button" class="game-menu-button" id="game-menu-toggle" aria-expanded="false" aria-controls="game-settings-panel" aria-label="Open game settings">☰</button>
+            <div class="game-settings" id="game-settings-panel" hidden>
+              <strong>Game settings</strong>
+              <label for="camera-sensitivity">Camera sensitivity <output id="camera-sensitivity-value">6</output></label>
+              <input id="camera-sensitivity" type="range" min="2" max="12" value="6">
+              <button type="button" class="studio-action" id="game-fullscreen">Enter fullscreen</button>
+              <button type="button" class="studio-action" id="return-to-build">Return to build</button>
+            </div>
+          </div>
+          <div class="action-feedback" id="action-feedback" role="status" aria-live="polite"></div>
+          <div class="portrait-notice" aria-live="polite">Rotate your device to landscape to play.</div>
+          <div class="stage-help" id="stage-help">Choose an item, then click a tile to place it.</div>
+          <div class="play-controls" id="play-controls" hidden>
+            <span class="keyboard-hint">Move: WASD/arrows · Run: Shift · Jump: Space · Use: F · Equip: 1–5 · Drag to orbit</span>
+            <span class="touch-controls" aria-label="Touch game controls">
+              <span class="control-pad" aria-label="Movement">
+                <button type="button" data-move="0,-1" aria-label="Move up">↑</button>
+                <button type="button" data-move="-1,0" aria-label="Move left">←</button>
+                <button type="button" data-move="0,1" aria-label="Move down">↓</button>
+                <button type="button" data-move="1,0" aria-label="Move right">→</button>
+              </span>
+              <span class="action-pad" aria-label="Actions">
+                <button type="button" data-jump aria-label="Jump">Jump</button>
+                <button type="button" data-use aria-label="Use equipped item">Use</button>
+                <button type="button" data-run aria-pressed="false" aria-label="Toggle running">Run</button>
+              </span>
+            </span>
+            <span class="equipped-label" id="equipped-label">Equipped: Sword</span>
+          </div>
+          <div class="multiplayer-controls" id="multiplayer-controls" hidden>
+            <label for="multiplayer-room">Room code</label>
+            <input id="multiplayer-room" type="text" maxlength="10" inputmode="text" autocomplete="off" placeholder="Enter code">
+            <button type="button" class="studio-action" id="multiplayer-create">Create room</button>
+            <button type="button" class="studio-action" id="multiplayer-join">Join room</button>
+            <button type="button" class="studio-action" id="multiplayer-leave" hidden>Leave</button>
+            <span id="multiplayer-status" role="status">Sign in and connect Supabase to play together.</span>
+          </div>
         </section>
-
-        <aside class="side-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">OBJECT SETTINGS</p>
-              <h2 id="selection-title">Nothing selected</h2>
-            </div>
-            <button id="delete-button" class="icon-button" title="Delete selected object" disabled>⌫</button>
+        <aside class="studio-panel">
+          <div class="panel-heading"><p class="eyebrow muted">BUILD YOUR WORLD</p><h2>Choose an item</h2></div>
+          <div class="tool-grid" role="group" aria-label="Choose an item to place">
+            <button class="tool-button selected" data-tool="character" type="button"><span>🧑🏻</span><b>Buddy</b></button>
+            <button class="tool-button" data-tool="tree" type="button"><span>🌳</span><b>Tree</b></button>
+            <button class="tool-button" data-tool="crystal" type="button"><span>💎</span><b>Gem</b></button>
+            <button class="tool-button" data-tool="platform" type="button"><span>🪵</span><b>Platform</b></button>
+            <button class="tool-button" data-tool="rock" type="button"><span>🪨</span><b>Rock</b></button>
+            <button class="tool-button" data-tool="sword" type="button"><span>🗡️</span><b>Sword</b></button>
+            <button class="tool-button" data-tool="pickaxe" type="button"><span>⛏️</span><b>Pickaxe</b></button>
+            <button class="tool-button" data-tool="shield" type="button"><span>🛡️</span><b>Shield</b></button>
+            <button class="tool-button" data-tool="hammer" type="button"><span>🔨</span><b>Hammer</b></button>
+            <button class="tool-button" data-tool="fishing-rod" type="button"><span>🎣</span><b>Fishing rod</b></button>
+            <button class="tool-button" data-tool="erase" type="button"><span>⌫</span><b>Erase</b></button>
           </div>
-
-          <div id="empty-selection" class="empty-state">
-            <div class="empty-icon">◇</div>
-            <p>Select an object in your world to change its settings.</p>
+          <div class="tool-grid custom-tool-grid" id="custom-tool-grid" role="group" aria-label="Your designed items"></div>
+          <div class="buddy-custom">
+            <label for="buddy-color">Buddy's shirt</label>
+            <input id="buddy-color" type="color" value="#a77cf4" aria-label="Buddy shirt color">
           </div>
-
-          <div id="object-settings" hidden>
-            <label class="field-label" for="object-color">Color</label>
-            <input id="object-color" class="color-input" type="color" value="#f59e0b" />
-
-            <div class="setting-group">
-              <p class="field-label">Position</p>
-              <div class="triple-inputs">
-                <label>X<input id="pos-x" type="number" step="0.5"></label>
-                <label>Y<input id="pos-y" type="number" step="0.5"></label>
-                <label>Z<input id="pos-z" type="number" step="0.5"></label>
-              </div>
-            </div>
-
-            <div class="setting-group">
-              <p class="field-label">Size</p>
-              <div class="triple-inputs">
-                <label>W<input id="scale-x" type="number" min="0.1" step="0.1"></label>
-                <label>H<input id="scale-y" type="number" min="0.1" step="0.1"></label>
-                <label>D<input id="scale-z" type="number" min="0.1" step="0.1"></label>
-              </div>
-            </div>
-            <p class="small-note">Changes apply to the selected object immediately.</p>
+          <form class="item-designer" id="item-designer">
+            <h3>Design an item</h3>
+            <label for="custom-item-name">Name</label>
+            <input id="custom-item-name" type="text" maxlength="24" value="My item" required>
+            <label for="custom-item-shape">Shape</label>
+            <select id="custom-item-shape">
+              <option value="sword">Sword</option>
+              <option value="pickaxe">Pickaxe</option>
+              <option value="shield">Shield</option>
+              <option value="hammer">Hammer</option>
+              <option value="orb">Orb</option>
+            </select>
+            <label for="custom-item-color">Color</label>
+            <input id="custom-item-color" type="color" value="#e02b3a">
+            <label for="custom-item-damage">Damage <output id="damage-value">5</output></label>
+            <input id="custom-item-damage" type="range" min="1" max="10" value="5">
+            <label for="custom-item-speed">Speed <output id="speed-value">5</output></label>
+            <input id="custom-item-speed" type="range" min="1" max="10" value="5">
+            <label for="custom-item-durability">Durability <output id="durability-value">5</output></label>
+            <input id="custom-item-durability" type="range" min="1" max="10" value="5">
+            <button class="button button-secondary" type="submit">Create item</button>
+            <button class="button button-secondary" id="save-custom-items" type="button">Save items to account</button>
+          </form>
+          <div class="scene-list">
+            <div class="scene-list-heading"><span>In your world</span><span id="item-count">1 item</span></div>
+            <ul id="scene-items"></ul>
           </div>
+          <p class="studio-tip">Tip: collect the shiny gems while you play! Saved games stay on this device.</p>
         </aside>
-      </main>
+      </div>
+    </dialog>
 
-      <footer class="asset-dock">
-        <div class="dock-copy">
-          <p class="eyebrow">BUILD YOUR WORLD</p>
-          <strong>Add an object</strong>
+    <dialog id="account-dialog" class="dialog account-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Close account dialog">×</button></form>
+      <div class="dialog-content account-content">
+        <p class="eyebrow muted">YOUR PLAYROOM ACCOUNT</p>
+        <h2 id="account-heading">Sign in or join</h2>
+        <p class="dialog-description">Create an account to publish worlds and play games shared by the community.</p>
+        <div class="auth-fields">
+          <label>Email<input id="account-email" type="email" autocomplete="email" required></label>
+          <label>Password<input id="account-password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <label id="username-field" hidden>Player name<input id="account-username" type="text" maxlength="24" minlength="3" pattern="[A-Za-z0-9_]{3,24}" autocomplete="nickname"></label>
         </div>
-        <div class="asset-buttons">
-          <button class="asset-button" data-add="block"><span>🧊</span>Block</button>
-          <button class="asset-button" data-add="tree"><span>🌳</span>Tree</button>
-          <button class="asset-button" data-add="rock"><span>🪨</span>Rock</button>
-          <button class="asset-button" data-add="platform"><span>🟫</span>Platform</button>
+        <div class="auth-buttons">
+          <button class="button button-primary" id="sign-in-button" type="button">Sign in</button>
+          <button class="button button-secondary" id="sign-up-button" type="button">Create account</button>
+          <button class="button button-secondary" id="sign-out-button" type="button" hidden>Sign out</button>
         </div>
-        <div class="dock-right">
-          <button id="reset-camera" class="button button-quiet">Reset camera</button>
-          <button id="clear-world" class="button button-danger">Clear world</button>
+        <p class="upload-error" id="account-error" role="alert" hidden></p>
+        <div class="avatar-customizer" id="avatar-customizer" hidden>
+          <h3>Make your character yours</h3>
+          <div class="avatar-preview" id="avatar-preview" aria-label="Your character preview">🧑🏻</div>
+          <label>Skin tone<select id="avatar-skin"><option value="#f2c5a5">Warm peach</option><option value="#d59b72">Golden tan</option><option value="#a96e50">Rich brown</option><option value="#754b3b">Deep brown</option></select></label>
+          <label>T-shirt<select id="avatar-shirt"><option value="#a77cf4">Dream purple</option><option value="#f28ca9">Bubblegum</option><option value="#62b8bd">Ocean teal</option><option value="#f1bc60">Sunshine</option></select></label>
+          <label>Pants<select id="avatar-pants"><option value="#42536b">Classic denim</option><option value="#7552a0">Grape joggers</option><option value="#517b60">Forest green</option></select></label>
+          <label>Accessory<select id="avatar-accessory"><option value="none">No accessory</option><option value="cap">Comet cap</option><option value="star">Star clips</option><option value="headphones">Cloud headphones</option></select></label>
+          <p class="trending-note"><span class="live-dot"></span> Popular-style picks · curated for Playroom</p>
+          <button class="button button-primary" id="save-avatar" type="button">Save character</button>
         </div>
-      </footer>
-    </div>
-    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js"}}</script>
-    <script type="module" src="./main.js"></script>
+        <details class="supabase-setup" id="supabase-setup">
+          <summary>Connect the online game service</summary>
+          <p>Enter your Supabase project URL and public anon/publishable key. These are intended for browser use; enable the included database access policies before publishing.</p>
+          <label>Project URL<input id="supabase-url" type="url" placeholder="https://your-project.supabase.co" autocomplete="url"></label>
+          <label>Public anon/publishable key<input id="supabase-key" type="text" placeholder="eyJ..." autocomplete="off"></label>
+          <button class="button button-secondary" id="save-supabase-config" type="button">Save service settings</button>
+        </details>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js" crossorigin="anonymous"></script>
+    <script src="app.js"></script>
   </body>
 </html>
