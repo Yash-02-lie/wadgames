@@ -5,16 +5,7 @@ export function createDefaultWorld() {
     schemaVersion: 1,
     id: crypto.randomUUID(),
     name: "My first world",
-    objects: [
-      {
-        id: crypto.randomUUID(),
-        type: "platform",
-        position: [0, -0.18, 0],
-        rotation: [0, 0, 0],
-        scale: [7, 0.35, 7],
-        color: "#b77945"
-      }
-    ]
+    objects: []
   };
 }
 
