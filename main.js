@@ -36,6 +36,16 @@ function updateSelected(patch) {
 const placementHint = document.querySelector("#viewport-hint");
 let activePlacementType = null;
 
+function cancelPlacement(message = "Drag to orbit · Scroll to zoom · Click an object to select") {
+  activePlacementType = null;
+  studio.setPlacementType(null);
+  document.querySelectorAll("[data-add]").forEach(item => {
+    item.classList.remove("primary");
+    item.setAttribute("aria-pressed", "false");
+  });
+  placementHint.textContent = message;
+}
+
 document.querySelectorAll("[data-add]").forEach(button => {
   button.addEventListener("click", () => {
     activePlacementType = button.dataset.add;
@@ -44,7 +54,7 @@ document.querySelectorAll("[data-add]").forEach(button => {
       item.classList.toggle("primary", item === button);
       item.setAttribute("aria-pressed", String(item === button));
     });
-    placementHint.textContent = "Placing " + activePlacementType + " · Click an empty spot on the ground · Press Escape to cancel";
+    placementHint.textContent = "Selected " + activePlacementType + " · Now click the spot on the ground where you want to place it";
   });
 });
 
@@ -63,20 +73,14 @@ studio.onPlace((type, point) => {
   };
   world.objects.push(item);
   selectedId = item.id;
+  cancelPlacement("Placed " + type + " · Choose another object to place something else");
   renderWorld();
   studio.select(selectedId);
-  placementHint.textContent = "Placed " + type + " · Click another spot to place more, or choose another object";
 });
 
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape" || !activePlacementType) return;
-  activePlacementType = null;
-  studio.setPlacementType(null);
-  document.querySelectorAll("[data-add]").forEach(item => {
-    item.classList.remove("primary");
-    item.setAttribute("aria-pressed", "false");
-  });
-  placementHint.textContent = "Drag to orbit · Scroll to zoom · Click an object to select";
+  cancelPlacement();
 });
 
 studio.onSelect(id => { selectedId = id; refreshSelection(); });
