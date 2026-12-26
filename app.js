@@ -2266,7 +2266,9 @@ function importStudioGame(file) {
 }
 
 document.querySelectorAll(".studio-trigger").forEach((button) => {
-  button.addEventListener("click", () => openStudio());
+  button.addEventListener("click", () => {
+    window.location.href = new URL("world-studio.html", window.location.href).href;
+  });
 });
 const heroBanner = document.querySelector(".hero");
 if (heroBanner) {
