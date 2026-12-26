@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0708">
+<title>Playroom — 3D World Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e0708;color:#fff0dc;font:14px system-ui,sans-serif}
+header{height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid #790b13;background:#1a0c0e}
+.brand{font-weight:800;letter-spacing:.4px;color:#fff0dc;text-decoration:none}.brand b{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:8px;background:#e02b3a;border-radius:9px}
+input,button{font:inherit}button{cursor:pointer;border:1px solid #790b13;border-radius:8px;background:#230e12;color:#fff0dc;padding:9px 12px}button:hover{border-color:#e02b3a;background:#351116}
+button.primary{background:#e02b3a;border-color:#e02b3a}.spacer{flex:1}input[type=text],input[type=number],input[type=color]{min-width:0;border:1px solid #790b13;border-radius:7px;background:#0e0708;color:#fff0dc;padding:8px}
+.layout{height:calc(100vh - 64px);display:grid;grid-template-columns:minmax(0,1fr) 290px}
+.stage{position:relative;min-width:0;min-height:0;background:#101a18}#viewport{width:100%;height:100%;overflow:hidden}#viewport canvas{display:block;width:100%;height:100%}
+.hint{position:absolute;left:16px;bottom:14px;padding:9px 12px;border:1px solid #790b13;border-radius:8px;background:#1a0c0edb;color:#f0c2b5;font-size:12px}
+.mode{position:absolute;top:14px;left:14px;padding:8px 11px;border:1px solid #790b13;border-radius:8px;background:#1a0c0e;color:#ff9a91;font-size:11px;font-weight:700}
+.panel{overflow:auto;padding:18px;border-left:1px solid #790b13;background:#1a0c0e}.panel h2{margin:0 0 14px;font-size:18px}.panel h3{margin:20px 0 10px;color:#f0c2b5;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tools button{padding:12px 8px}.tools button span{display:block;font-size:20px;margin-bottom:5px}
+.field{display:grid;gap:6px;margin:12px 0;color:#e4c9bd;font-size:12px}.field input{width:100%}
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.axes label{font-size:10px;color:#c2a9a4}
+#object-settings[hidden],#empty-selection[hidden]{display:none}
+@media(max-width:700px){header{height:auto;min-height:60px;flex-wrap:wrap;padding:10px}.layout{height:calc(100vh - 60px);grid-template-columns:minmax(0,1fr)}.panel{position:absolute;right:8px;top:72px;width:min(260px,48vw);max-height:65vh;border:1px solid #790b13;border-radius:12px;z-index:2;opacity:.97}.stage{grid-column:1}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="./"><b>P</b>playroom / 3D World Studio</a>
+<span class="spacer"></span>
+<label>World <input id="world-name" type="text" value="My first world" maxlength="40"></label>
+<button id="save-button">Save</button><button id="reset-camera">Reset camera</button><button id="clear-world">Clear world</button><button id="play-button" class="primary">▶ Play</button>
+</header>
+<main class="layout">
+<section class="stage">
+<div id="viewport" aria-label="3D world viewport"></div>
+<div class="mode" id="mode-pill">EDIT MODE</div>
+<div class="hint" id="viewport-hint">Drag to orbit · Scroll to zoom · Click an object to select</div>
+</section>
+<aside class="panel">
+<h2>Build your 3D world</h2>
+<p style="color:#c2a9a4;font-size:12px">Choose an object, then add it to your scene.</p>
+<div class="tools">
+<button data-add="block"><span>🧱</span>Block</button>
+<button data-add="tree"><span>🌳</span>Tree</button>
+<button data-add="rock"><span>🪨</span>Rock</button>
+<button data-add="platform"><span>🟫</span>Platform</button>
+</div>
+<div id="empty-selection"><h3>Selection</h3><p style="color:#c2a9a4">Click an object in the 3D scene to edit it.</p></div>
+<div id="object-settings" hidden>
+<h3 id="selection-title">Object</h3>
+<label class="field">Color<input id="object-color" type="color" value="#f59e0b"></label>
+<h3>Position</h3>
+<div class="axes">
+<label>X<input id="pos-x" type="number" step=".1"></label><label>Y<input id="pos-y" type="number" step=".1"></label><label>Z<input id="pos-z" type="number" step=".1"></label>
+</div>
+<h3>Size</h3>
+<div class="axes">
+<label>X<input id="scale-x" type="number" min=".1" step=".1"></label><label>Y<input id="scale-y" type="number" min=".1" step=".1"></label><label>Z<input id="scale-z" type="number" min=".1" step=".1"></label>
+</div>
+<p><button id="delete-button">Delete selected</button></p>
+</div>
+</aside>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
