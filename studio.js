@@ -45,6 +45,11 @@ export function createStudio(THREE, container) {
   let playMode = false;
   let placementType = null;
   let placementCallback = () => {};
+  const keysDown = new Set();
+  let player = null;
+  let playerYaw = 0;
+  let lastFrameTime = performance.now();
+  const cameraTarget = new THREE.Vector3(0, 0.5, 0);
 
   function resize() {
     const width = container.clientWidth || 1;
@@ -96,15 +101,37 @@ export function createStudio(THREE, container) {
     return current;
   }
   function onPointerDown(event) {
-    if (playMode || event.button !== 0) return;
-    isDragging = true;
-    lastPointer = { x: event.clientX, y: event.clientY };
+    if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
+    if (playMode) {
+      orbit.active = true;
+      orbit.pointerId = event.pointerId;
+      orbit.x = event.clientX;
+      orbit.y = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+      return;
+    }
+    if (event.button === 0 && !placementType) {
+      isDragging = true;
+      lastPointer = { x: event.clientX, y: event.clientY };
+      orbit.active = true;
+      orbit.pointerId = event.pointerId;
+      orbit.x = event.clientX;
+      orbit.y = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    } else if (event.button === 1 || event.button === 2) {
+      orbit.active = true;
+      orbit.pointerId = event.pointerId;
+      orbit.x = event.clientX;
+      orbit.y = event.clientY;
+      renderer.domElement.setPointerCapture(event.pointerId);
+    }
   }
   function onPointerUp(event) {
+    if (event.pointerId === orbit.pointerId) orbit.active = false;
     if (playMode || !isDragging) return;
     isDragging = false;
     const moved = Math.hypot(event.clientX - lastPointer.x, event.clientY - lastPointer.y);
-    if (moved > 5) return;
+    if (moved > 5 || placementType) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -124,38 +151,96 @@ export function createStudio(THREE, container) {
   let orbit = { active: false, pointerId: null, x: 0, y: 0, theta: Math.PI / 4, phi: 1.05, radius: 15 };
   function updateCamera() {
     orbit.phi = Math.max(0.18, Math.min(Math.PI / 2.05, orbit.phi));
+    if (playMode && player) {
+      cameraTarget.set(player.position.x, player.position.y + 1.25, player.position.z);
+    } else {
+      cameraTarget.set(0, 0.5, 0);
+    }
     camera.position.set(
-      orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
-      orbit.radius * Math.cos(orbit.phi),
-      orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta)
+      cameraTarget.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
+      cameraTarget.y + orbit.radius * Math.cos(orbit.phi),
+      cameraTarget.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta)
     );
-    camera.lookAt(0, 0.5, 0);
+    camera.lookAt(cameraTarget);
+  }
+
+  function createPlayer() {
+    const avatar = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: "#e34b55", roughness: 0.8 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: "#e7b98f", roughness: 0.9 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: "#26364a", roughness: 0.9 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.85, 0.34), bodyMat);
+    body.position.y = 1.05;
+    avatar.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), skinMat);
+    head.position.y = 1.68;
+    avatar.add(head);
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), bodyMat);
+    leftArm.position.set(-0.42, 1.08, 0);
+    avatar.add(leftArm);
+    const rightArm = leftArm.clone();
+    rightArm.position.x = 0.42;
+    avatar.add(rightArm);
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.72, 0.25), darkMat);
+    leftLeg.position.set(-0.17, 0.36, 0);
+    avatar.add(leftLeg);
+    const rightLeg = leftLeg.clone();
+    rightLeg.position.x = 0.17;
+    avatar.add(rightLeg);
+    avatar.traverse(node => {
+      if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
+    });
+    avatar.position.set(0, 0, 0);
+    scene.add(avatar);
+    return avatar;
+  }
+
+  function onKeyDown(event) {
+    if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
+      keysDown.add(event.code);
+      if (playMode) event.preventDefault();
+    }
+  }
+  function onKeyUp(event) { keysDown.delete(event.code); }
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+
+  function updatePlayer(delta) {
+    if (!playMode || !player) return;
+    const forward = (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0);
+    const side = (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0);
+    if (!forward && !side) { updateCamera(); return; }
+    const length = Math.hypot(forward, side);
+    const f = forward / length;
+    const x = Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * (side / length);
+    const z = Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * (side / length);
+    const speed = 4.2 * delta;
+    player.position.x += x * speed;
+    player.position.z += z * speed;
+    playerYaw = Math.atan2(x, z);
+    player.rotation.y = playerYaw;
+    updateCamera();
   }
   updateCamera();
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
   renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
-  renderer.domElement.addEventListener("pointerdown", e => {
-    if (e.button === 2 || e.button === 1) {
-      orbit.active = true; orbit.pointerId = e.pointerId; orbit.x = e.clientX; orbit.y = e.clientY;
-      renderer.domElement.setPointerCapture(e.pointerId);
-    }
-  });
   renderer.domElement.addEventListener("pointermove", e => {
     if (!orbit.active || e.pointerId !== orbit.pointerId) return;
     orbit.theta -= (e.clientX - orbit.x) * 0.008;
     orbit.phi -= (e.clientY - orbit.y) * 0.008;
     orbit.x = e.clientX; orbit.y = e.clientY; updateCamera();
   });
-  renderer.domElement.addEventListener("pointerup", e => {
-    if (e.pointerId === orbit.pointerId) orbit.active = false;
-  });
   renderer.domElement.addEventListener("wheel", e => {
-    orbit.radius = Math.max(5, Math.min(35, orbit.radius + e.deltaY * 0.012));
+    orbit.radius = Math.max(playMode ? 3.5 : 5, Math.min(35, orbit.radius + e.deltaY * 0.012));
     updateCamera();
   }, { passive: true });
 
   function animate() {
+    const now = performance.now();
+    const delta = Math.min((now - lastFrameTime) / 1000, 0.05);
+    lastFrameTime = now;
+    updatePlayer(delta);
     renderer.render(scene, camera);
     animationId = requestAnimationFrame(animate);
   }
@@ -168,10 +253,34 @@ export function createStudio(THREE, container) {
     setPlacementType(type) { placementType = type; },
     onPlace(callback) { placementCallback = callback; },
     resetCamera() { orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: 15 }; updateCamera(); },
-    setPlayMode(value) { playMode = value; },
+    setPlayMode(value) {
+      playMode = value;
+      if (playMode) {
+        if (!player) player = createPlayer();
+        player.visible = true;
+        orbit.radius = 6;
+        orbit.phi = 1.28;
+        orbit.theta = playerYaw + Math.PI;
+        keysDown.clear();
+      } else {
+        if (player) {
+          scene.remove(player);
+          player.traverse(node => {
+            if (node.geometry) node.geometry.dispose();
+            if (node.material) node.material.dispose();
+          });
+          player = null;
+        }
+        keysDown.clear();
+        orbit.radius = 15;
+      }
+      updateCamera();
+    },
     dispose() {
       cancelAnimationFrame(animationId);
       resizeObserver.disconnect();
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
       renderer.dispose();
     }
   };
