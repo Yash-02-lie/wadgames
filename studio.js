@@ -102,36 +102,22 @@ export function createStudio(THREE, container) {
   }
   function onPointerDown(event) {
     if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
-    if (playMode) {
-      orbit.active = true;
-      orbit.pointerId = event.pointerId;
-      orbit.x = event.clientX;
-      orbit.y = event.clientY;
-      renderer.domElement.setPointerCapture(event.pointerId);
-      return;
-    }
-    if (event.button === 0 && !placementType) {
+    if (event.button === 0) {
       isDragging = true;
       lastPointer = { x: event.clientX, y: event.clientY };
-      orbit.active = true;
-      orbit.pointerId = event.pointerId;
-      orbit.x = event.clientX;
-      orbit.y = event.clientY;
-      renderer.domElement.setPointerCapture(event.pointerId);
-    } else if (event.button === 1 || event.button === 2) {
-      orbit.active = true;
-      orbit.pointerId = event.pointerId;
-      orbit.x = event.clientX;
-      orbit.y = event.clientY;
-      renderer.domElement.setPointerCapture(event.pointerId);
     }
+    orbit.active = true;
+    orbit.pointerId = event.pointerId;
+    orbit.x = event.clientX;
+    orbit.y = event.clientY;
+    renderer.domElement.setPointerCapture(event.pointerId);
   }
   function onPointerUp(event) {
     if (event.pointerId === orbit.pointerId) orbit.active = false;
     if (playMode || !isDragging) return;
     isDragging = false;
     const moved = Math.hypot(event.clientX - lastPointer.x, event.clientY - lastPointer.y);
-    if (moved > 5 || placementType) return;
+    if (moved > 5) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -224,6 +210,10 @@ export function createStudio(THREE, container) {
   updateCamera();
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
+  renderer.domElement.addEventListener("pointercancel", () => {
+    isDragging = false;
+    orbit.active = false;
+  });
   renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
   renderer.domElement.addEventListener("pointermove", e => {
     if (!orbit.active || e.pointerId !== orbit.pointerId) return;
