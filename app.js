@@ -2269,19 +2269,21 @@ document.querySelectorAll(".studio-trigger").forEach((button) => {
   button.addEventListener("click", () => openStudio());
 });
 const heroBanner = document.querySelector(".hero");
-heroBanner.addEventListener("pointerenter", () => clearInterval(featuredGameTimer));
-heroBanner.addEventListener("pointerleave", () => {
-  clearInterval(featuredGameTimer);
-  featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
-});
-heroBanner.addEventListener("focusin", () => clearInterval(featuredGameTimer));
-heroBanner.addEventListener("focusout", () => {
-  clearInterval(featuredGameTimer);
-  featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
-});
-document.querySelector("#hero-play").addEventListener("click", () => {
-  openGame(featuredGames[featuredGameIndex]);
-});
+if (heroBanner) {
+  heroBanner.addEventListener("pointerenter", () => clearInterval(featuredGameTimer));
+  heroBanner.addEventListener("pointerleave", () => {
+    clearInterval(featuredGameTimer);
+    featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
+  });
+  heroBanner.addEventListener("focusin", () => clearInterval(featuredGameTimer));
+  heroBanner.addEventListener("focusout", () => {
+    clearInterval(featuredGameTimer);
+    featuredGameTimer = window.setInterval(rotateFeaturedGame, 3000);
+  });
+  document.querySelector("#hero-play").addEventListener("click", () => {
+    openGame(featuredGames[featuredGameIndex]);
+  });
+}
 document.querySelector("#game-menu-toggle").addEventListener("click", (event) => {
   const panel = document.querySelector("#game-settings-panel");
   panel.hidden = !panel.hidden;
