@@ -12,9 +12,9 @@ header{height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;borde
 input,button{font:inherit}button{cursor:pointer;border:1px solid #790b13;border-radius:8px;background:#230e12;color:#fff0dc;padding:9px 12px}button:hover{border-color:#e02b3a;background:#351116}
 button.primary{background:#e02b3a;border-color:#e02b3a}.spacer{flex:1}input[type=text],input[type=number],input[type=color]{min-width:0;border:1px solid #790b13;border-radius:7px;background:#0e0708;color:#fff0dc;padding:8px}
 .layout{height:calc(100vh - 64px);display:grid;grid-template-columns:minmax(0,1fr) 290px}
-.stage{position:relative;min-width:0;min-height:0;background:#101a18}#viewport{width:100%;height:100%;overflow:hidden}#viewport canvas{display:block;width:100%;height:100%}
-.hint{position:absolute;left:16px;bottom:14px;padding:9px 12px;border:1px solid #790b13;border-radius:8px;background:#1a0c0edb;color:#f0c2b5;font-size:12px}
-.mode{position:absolute;top:14px;left:14px;padding:8px 11px;border:1px solid #790b13;border-radius:8px;background:#1a0c0e;color:#ff9a91;font-size:11px;font-weight:700}
+.stage{position:relative;min-width:0;min-height:0;background:#101a18}#viewport{width:100%;height:100%;overflow:hidden}#viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{pointer-events:none;position:absolute;left:16px;bottom:14px;padding:9px 12px;border:1px solid #790b13;border-radius:8px;background:#1a0c0edb;color:#f0c2b5;font-size:12px}
+.mode{pointer-events:none;position:absolute;top:14px;left:14px;padding:8px 11px;border:1px solid #790b13;border-radius:8px;background:#1a0c0e;color:#ff9a91;font-size:11px;font-weight:700}
 .panel{overflow:auto;padding:18px;border-left:1px solid #790b13;background:#1a0c0e}.panel h2{margin:0 0 14px;font-size:18px}.panel h3{margin:20px 0 10px;color:#f0c2b5;font-size:12px;text-transform:uppercase;letter-spacing:1px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tools button{padding:12px 8px}.tools button span{display:block;font-size:20px;margin-bottom:5px}
 .field{display:grid;gap:6px;margin:12px 0;color:#e4c9bd;font-size:12px}.field input{width:100%}
