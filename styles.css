@@ -281,19 +281,19 @@ html:fullscreen, html:fullscreen body { width: 100vw; height: 100dvh; overflow: 
 
 @media (max-width: 1000px) {
   .studio-layout:has(.studio-panel.play-mode) { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
-  .play-controls { position: absolute; inset: auto 0 12px; display: block; width: 100%; max-width: none; padding: 0; border: 0; background: transparent; transform: none; pointer-events: none; }
+  .play-controls { position: absolute; inset: auto 0 20px; display: block; width: 100%; max-width: none; padding: 0; border: 0; background: transparent; transform: none; pointer-events: none; }
   .keyboard-hint { display: none; }
-  .play-controls .touch-controls { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 16px; width: 100%; margin: 0; padding: 0 18px; pointer-events: none; }
+  .play-controls .touch-controls { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 16px; width: 100%; margin: 0; padding: 0 32px; pointer-events: none; }
   .touch-controls .control-pad, .touch-controls .action-pad { margin: 0; color: inherit; }
-  .control-pad { display: grid; grid-template: repeat(2, 58px) / repeat(3, 58px); gap: 9px; pointer-events: auto; }
-  .control-pad button, .action-pad button { min-width: 58px; min-height: 58px; padding: 0 12px; border: 1px solid #e02b3a; border-radius: 16px; color: #fff0dc; background: #1a0c0ee8; box-shadow: 0 4px 14px #0008; font-size: 22px; touch-action: none; user-select: none; }
+  .control-pad { display: grid; grid-template: repeat(2, 66px) / repeat(3, 66px); gap: 20px; pointer-events: auto; }
+  .control-pad button, .action-pad button { min-width: 66px; min-height: 66px; padding: 0 12px; border: 1px solid #e02b3a; border-radius: 16px; color: #fff0dc; background: #1a0c0ee8; box-shadow: 0 4px 14px #0008; font-size: 22px; touch-action: none; user-select: none; }
   .control-pad [data-move="0,-1"] { grid-area: 1 / 2; }
   .control-pad [data-move="-1,0"] { grid-area: 2 / 1; }
   .control-pad [data-move="0,1"] { grid-area: 2 / 2; }
   .control-pad [data-move="1,0"] { grid-area: 2 / 3; }
-  .action-pad { display: grid; grid-template-columns: repeat(2, minmax(64px, 1fr)); gap: 12px; max-width: 210px; pointer-events: auto; }
-  .action-pad button { min-width: 76px; min-height: 62px; font-size: 12px; font-weight: 800; }
-  .action-pad [data-use] { min-width: 86px; min-height: 86px; grid-area: 1 / 2 / 3 / 3; border-radius: 50%; background: #e02b3a; font-size: 16px; }
+  .action-pad { display: grid; grid-template-columns: repeat(2, minmax(72px, 1fr)); gap: 22px; max-width: 260px; pointer-events: auto; }
+  .action-pad button { min-width: 82px; min-height: 66px; font-size: 13px; font-weight: 800; }
+  .action-pad [data-use] { min-width: 104px; min-height: 104px; grid-area: 1 / 2 / 3 / 3; border-radius: 50%; background: #e02b3a; font-size: 16px; }
 }
 @media (max-width: 560px) {
   .topbar { height: 68px; padding: 0 16px; gap: 12px; }
@@ -353,20 +353,20 @@ html:fullscreen, html:fullscreen body { width: 100vw; height: 100dvh; overflow: 
   .tool-button span { font-size: 18px; }
   .tool-button b { font-size: 8px; }
   .buddy-custom, .scene-list, .studio-tip { display: none; }
-  .play-controls { position: absolute; inset: auto 0 12px; display: block; width: 100%; max-width: none; padding: 0; border: 0; background: transparent; transform: none; text-align: initial; white-space: normal; pointer-events: none; }
+  .play-controls { position: absolute; inset: auto 0 20px; display: block; width: 100%; max-width: none; padding: 0; border: 0; background: transparent; transform: none; text-align: initial; white-space: normal; pointer-events: none; }
   .keyboard-hint { display: none; }
-  .play-controls .touch-controls { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 16px; width: 100%; margin: 0; padding: 0 18px; pointer-events: none; }
+  .play-controls .touch-controls { position: relative; display: flex; justify-content: space-between; align-items: end; gap: 16px; width: 100%; margin: 0; padding: 0 32px; pointer-events: none; }
   .touch-controls .control-pad, .touch-controls .action-pad { margin: 0; color: inherit; }
-  .control-pad { display: grid; grid-template: repeat(2, 58px) / repeat(3, 58px); gap: 9px; pointer-events: auto; }
-  .control-pad button, .action-pad button { min-width: 58px; min-height: 58px; padding: 0 12px; border: 1px solid #e02b3a; border-radius: 16px; color: #fff0dc; background: #1a0c0ee8; box-shadow: 0 4px 14px #0008; font-size: 22px; touch-action: none; user-select: none; }
+  .control-pad { display: grid; grid-template: repeat(2, 66px) / repeat(3, 66px); gap: 20px; pointer-events: auto; }
+  .control-pad button, .action-pad button { min-width: 66px; min-height: 66px; padding: 0 12px; border: 1px solid #e02b3a; border-radius: 16px; color: #fff0dc; background: #1a0c0ee8; box-shadow: 0 4px 14px #0008; font-size: 22px; touch-action: none; user-select: none; }
   .control-pad [data-move="0,-1"] { grid-area: 1 / 2; }
   .control-pad [data-move="-1,0"] { grid-area: 2 / 1; }
   .control-pad [data-move="0,1"] { grid-area: 2 / 2; }
   .control-pad [data-move="1,0"] { grid-area: 2 / 3; }
-  .action-pad { display: grid; grid-template-columns: repeat(2, minmax(64px, 1fr)); gap: 12px; max-width: 210px; pointer-events: auto; }
-  .action-pad button { min-width: 76px; min-height: 62px; font-size: 12px; font-weight: 800; }
-  .action-pad [data-use] { min-width: 86px; min-height: 86px; grid-area: 1 / 2 / 3 / 3; border-radius: 50%; background: #e02b3a; font-size: 16px; }
-  .equipped-label { position: absolute; right: 18px; bottom: 178px; padding: 7px 10px; border: 1px solid #790b13; border-radius: 8px; background: #1a0c0ee8; font-size: 11px; }
+  .action-pad { display: grid; grid-template-columns: repeat(2, minmax(72px, 1fr)); gap: 22px; max-width: 260px; pointer-events: auto; }
+  .action-pad button { min-width: 82px; min-height: 66px; font-size: 13px; font-weight: 800; }
+  .action-pad [data-use] { min-width: 104px; min-height: 104px; grid-area: 1 / 2 / 3 / 3; border-radius: 50%; background: #e02b3a; font-size: 16px; }
+  .equipped-label { position: absolute; right: 18px; bottom: 214px; padding: 7px 10px; border: 1px solid #790b13; border-radius: 8px; background: #1a0c0ee8; font-size: 11px; }
   .game-menu { top: 8px; left: 8px; }
   .game-menu-button { width: 42px; height: 42px; }
   .studio-stage.play-mode .stage-label { top: 12px; left: 60px; }
@@ -551,3 +551,7 @@ footer { color: #c2a9a4; }
 .item-designer .button { grid-column: 1 / -1; min-height: 32px; padding: 7px; font-size: 10px; }
 .item-designer .button + .button { margin-top: -3px; }
 .item-designer :focus-visible { outline: 2px solid #e02b3a; outline-offset: 2px; }
+
+/* Clearer on-screen action feedback */
+.action-feedback { top: 68px; min-width: 160px; padding: 12px 24px; border-width: 2px; font-size: 19px; letter-spacing: .3px; }
+.action-feedback.visible { transform: translate(-50%, 4px) scale(1.04); }
