@@ -154,6 +154,8 @@ document.querySelector("#play-button").addEventListener("click", e => {
   playMode = !playMode;
   studio.setPlayMode(playMode);
   stage.classList.toggle("play-active", playMode);
+  const touchDevice = window.matchMedia("(max-width:700px), (hover:none) and (pointer:coarse)").matches;
+  joystick.style.display = playMode && touchDevice ? "block" : "none";
   if (!playMode) resetJoystick();
   e.currentTarget.textContent = playMode ? "✎ Edit" : "▶ Play";
   document.querySelector("#mode-pill").textContent = playMode ? "PLAY MODE" : "EDIT MODE";
