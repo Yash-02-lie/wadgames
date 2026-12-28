@@ -51,6 +51,7 @@ export function createStudio(THREE, container) {
   let playerYaw = 0;
   let lastFrameTime = performance.now();
   const cameraTarget = new THREE.Vector3(0, 0.5, 0);
+  const cameraOffset = new THREE.Vector3();
 
   function resize() {
     const width = container.clientWidth || 1;
@@ -146,6 +147,7 @@ export function createStudio(THREE, container) {
     } else {
       cameraTarget.set(0, 0.5, 0);
     }
+    cameraTarget.add(cameraOffset);
     camera.position.set(
       cameraTarget.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta),
       cameraTarget.y + orbit.radius * Math.cos(orbit.phi),
@@ -259,9 +261,10 @@ export function createStudio(THREE, container) {
     onSelect(callback) { selectionCallback = callback; },
     setPlacementType(type) { placementType = type; },
     onPlace(callback) { placementCallback = callback; },
-    resetCamera() { orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: 15 }; updateCamera(); },
+    resetCamera() { cameraOffset.set(0, 0, 0); orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: 15 }; updateCamera(); },
     setPlayMode(value) {
       playMode = value;
+      cameraOffset.set(0, 0, 0);
       if (playMode) {
         if (!player) player = createPlayer();
         player.visible = true;
