@@ -13,6 +13,8 @@ export function createStudio(THREE, container) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.domElement.tabIndex = 0;
+  renderer.domElement.style.outline = "none";
   container.appendChild(renderer.domElement);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x72845e, 2));
@@ -230,8 +232,8 @@ export function createStudio(THREE, container) {
       const panScale = orbit.radius * 0.0018;
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
       const up = new THREE.Vector3(0, 1, 0);
-      cameraTarget.addScaledVector(right, -dx * panScale);
-      cameraTarget.addScaledVector(up, dy * panScale);
+      cameraOffset.addScaledVector(right, -dx * panScale);
+      cameraOffset.addScaledVector(up, dy * panScale);
     } else {
       orbit.theta -= dx * 0.008;
       orbit.phi -= dy * 0.008;
