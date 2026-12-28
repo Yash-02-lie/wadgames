@@ -141,7 +141,9 @@ export function createStudio(THREE, container) {
     select(id);
     selectionCallback(id);
   }
-  let orbit = { active: false, pointerId: null, x: 0, y: 0, theta: Math.PI / 4, phi: 1.05, radius: 15 };
+  const mobileViewport = window.matchMedia("(max-width: 700px)");
+  const defaultCameraRadius = mobileViewport.matches ? 22 : 15;
+  let orbit = { active: false, pointerId: null, x: 0, y: 0, theta: Math.PI / 4, phi: 1.05, radius: defaultCameraRadius };
   function updateCamera() {
     orbit.phi = Math.max(0.05, Math.min(Math.PI - 0.05, orbit.phi));
     if (playMode && player) {
@@ -266,14 +268,14 @@ export function createStudio(THREE, container) {
     onSelect(callback) { selectionCallback = callback; },
     setPlacementType(type) { placementType = type; },
     onPlace(callback) { placementCallback = callback; },
-    resetCamera() { cameraOffset.set(0, 0, 0); orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: 15 }; updateCamera(); },
+    resetCamera() { cameraOffset.set(0, 0, 0); orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: defaultCameraRadius }; updateCamera(); },
     setPlayMode(value) {
       playMode = value;
       cameraOffset.set(0, 0, 0);
       if (playMode) {
         if (!player) player = createPlayer();
         player.visible = true;
-        orbit.radius = 7;
+        orbit.radius = mobileViewport.matches ? 10 : 7;
         orbit.phi = 1.35;
         orbit.theta = playerYaw + Math.PI;
         keysDown.clear();
@@ -288,7 +290,7 @@ export function createStudio(THREE, container) {
           player = null;
         }
         keysDown.clear();
-        orbit.radius = 15;
+        orbit.radius = defaultCameraRadius;
       }
       updateCamera();
     },
