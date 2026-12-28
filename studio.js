@@ -228,12 +228,15 @@ export function createStudio(THREE, container) {
     if (!orbit.active || e.pointerId !== orbit.pointerId) return;
     const dx = e.clientX - orbit.x;
     const dy = e.clientY - orbit.y;
-    if (pointerDown.button === 2 || (pointerDown.button === 0 && e.shiftKey)) {
+    if (pointerDown.button === 2 || pointerDown.button === 1 || (pointerDown.button === 0 && e.shiftKey)) {
+      // Pan across the map's ground plane, not vertically along the screen.
       const panScale = orbit.radius * 0.0018;
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-      const up = new THREE.Vector3(0, 1, 0);
+      const right = new THREE.Vector3(Math.cos(orbit.theta), 0, -Math.sin(orbit.theta));
+      const forward = new THREE.Vector3(-Math.sin(orbit.theta), 0, -Math.cos(orbit.theta));
       cameraOffset.addScaledVector(right, -dx * panScale);
-      cameraOffset.addScaledVector(up, dy * panScale);
+      cameraOffset.addScaledVector(forward, dy * panScale);
+      cameraOffset.x = THREE.MathUtils.clamp(cameraOffset.x, -48, 48);
+      cameraOffset.z = THREE.MathUtils.clamp(cameraOffset.z, -48, 48);
     } else {
       orbit.theta -= dx * 0.008;
       orbit.phi -= dy * 0.008;
