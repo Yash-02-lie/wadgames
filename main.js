@@ -158,7 +158,7 @@ document.querySelector("#play-button").addEventListener("click", e => {
   e.currentTarget.textContent = playMode ? "✎ Edit" : "▶ Play";
   document.querySelector("#mode-pill").textContent = playMode ? "PLAY MODE" : "EDIT MODE";
   document.querySelector("#viewport-hint").textContent = playMode
-    ? "WASD or arrow keys to move · Drag mouse to rotate third-person camera · Scroll to zoom"
+    ? (window.matchMedia("(pointer:coarse)").matches ? "Drag the circle to move · Release to stop" : "WASD or arrow keys to move · Drag mouse to rotate third-person camera · Scroll to zoom")
     : "Drag with left mouse to orbit · Scroll to zoom · Click an object to select";
 });
 document.querySelector("#reset-camera").addEventListener("click", () => studio.resetCamera());
