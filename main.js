@@ -154,13 +154,13 @@ document.querySelector("#play-button").addEventListener("click", e => {
   playMode = !playMode;
   studio.setPlayMode(playMode);
   stage.classList.toggle("play-active", playMode);
-  const touchDevice = window.matchMedia("(max-width:700px), (hover:none) and (pointer:coarse)").matches;
+  const touchDevice = navigator.maxTouchPoints > 0 || ("ontouchstart" in window) || window.matchMedia("(max-width:700px), (hover:none) and (pointer:coarse)").matches;
   joystick.style.display = playMode && touchDevice ? "block" : "none";
   if (!playMode) resetJoystick();
   e.currentTarget.textContent = playMode ? "✎ Edit" : "▶ Play";
   document.querySelector("#mode-pill").textContent = playMode ? "PLAY MODE" : "EDIT MODE";
   document.querySelector("#viewport-hint").textContent = playMode
-    ? (window.matchMedia("(pointer:coarse)").matches ? "Drag the circle to move · Release to stop" : "WASD or arrow keys to move · Drag mouse to rotate third-person camera · Scroll to zoom")
+    ? ((navigator.maxTouchPoints > 0 || ("ontouchstart" in window) || window.matchMedia("(pointer:coarse)").matches) ? "Drag the circle to move · Release to stop" : "WASD or arrow keys to move · Drag mouse to rotate third-person camera · Scroll to zoom")
     : "Drag with left mouse to orbit · Scroll to zoom · Click an object to select";
 });
 document.querySelector("#reset-camera").addEventListener("click", () => studio.resetCamera());
