@@ -49,6 +49,7 @@ export function createStudio(THREE, container) {
   let placementType = null;
   let placementCallback = () => {};
   const keysDown = new Set();
+  const mobileMove = { x: 0, y: 0 };
   let player = null;
   let playerYaw = 0;
   let lastFrameTime = performance.now();
@@ -203,13 +204,14 @@ export function createStudio(THREE, container) {
 
   function updatePlayer(delta) {
     if (!playMode || !player) return;
-    const forward = (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0);
-    const side = (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0);
-    if (!forward && !side) { updateCamera(); return; }
+    const forward = Math.max(-1, Math.min(1, (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0) + mobileMove.y));
+    const side = Math.max(-1, Math.min(1, (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0) + mobileMove.x));
+    if (Math.abs(forward) < 0.03 && Math.abs(side) < 0.03) { updateCamera(); return; }
     const length = Math.hypot(forward, side);
-    const f = forward / length;
-    const x = Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * (side / length);
-    const z = Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * (side / length);
+    const f = forward / Math.max(1, length);
+    const normalizedSide = side / Math.max(1, length);
+    const x = Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * normalizedSide;
+    const z = Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * normalizedSide;
     const speed = 4.2 * delta;
     player.position.x += x * speed;
     player.position.z += z * speed;
@@ -267,6 +269,7 @@ export function createStudio(THREE, container) {
     select,
     onSelect(callback) { selectionCallback = callback; },
     setPlacementType(type) { placementType = type; },
+    setMoveInput(x, y) { mobileMove.x = x; mobileMove.y = y; },
     onPlace(callback) { placementCallback = callback; },
     resetCamera() { cameraOffset.set(0, 0, 0); orbit = { ...orbit, theta: Math.PI / 4, phi: 1.05, radius: defaultCameraRadius }; updateCamera(); },
     setPlayMode(value) {
@@ -290,6 +293,7 @@ export function createStudio(THREE, container) {
           player = null;
         }
         keysDown.clear();
+        mobileMove.x = 0; mobileMove.y = 0;
         orbit.radius = defaultCameraRadius;
       }
       updateCamera();
