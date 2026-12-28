@@ -228,8 +228,8 @@ export function createStudio(THREE, container) {
     if (!orbit.active || e.pointerId !== orbit.pointerId) return;
     const dx = e.clientX - orbit.x;
     const dy = e.clientY - orbit.y;
-    if (pointerDown.button === 2 || pointerDown.button === 1 || (pointerDown.button === 0 && e.shiftKey)) {
-      // Pan across the map's ground plane, not vertically along the screen.
+    if (pointerDown.button === 0 || pointerDown.button === 1) {
+      // Left or middle drag moves across the ground plane.
       const panScale = orbit.radius * 0.0018;
       const right = new THREE.Vector3(Math.cos(orbit.theta), 0, -Math.sin(orbit.theta));
       const forward = new THREE.Vector3(-Math.sin(orbit.theta), 0, -Math.cos(orbit.theta));
