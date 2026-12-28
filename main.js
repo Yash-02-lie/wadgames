@@ -111,9 +111,50 @@ document.querySelector("#save-button").addEventListener("click", () => {
   saveWorld(world);
   alert("World saved on this device.");
 });
+const stage = document.querySelector(".stage");
+const joystick = document.querySelector("#mobile-joystick");
+const joystickKnob = document.querySelector("#joystick-knob");
+let joystickPointer = null;
+function updateJoystick(event) {
+  const rect = joystick.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const maxDistance = rect.width * 0.31;
+  let dx = event.clientX - centerX;
+  let dy = event.clientY - centerY;
+  const distance = Math.hypot(dx, dy);
+  if (distance > maxDistance) {
+    dx = dx / distance * maxDistance;
+    dy = dy / distance * maxDistance;
+  }
+  joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  studio.setMoveInput(dx / maxDistance, -dy / maxDistance);
+}
+function resetJoystick() {
+  joystickPointer = null;
+  joystickKnob.style.transform = "translate(0, 0)";
+  studio.setMoveInput(0, 0);
+}
+joystick.addEventListener("pointerdown", event => {
+  event.preventDefault();
+  joystickPointer = event.pointerId;
+  joystick.setPointerCapture(event.pointerId);
+  updateJoystick(event);
+});
+joystick.addEventListener("pointermove", event => {
+  if (event.pointerId === joystickPointer) {
+    event.preventDefault();
+    updateJoystick(event);
+  }
+});
+joystick.addEventListener("pointerup", resetJoystick);
+joystick.addEventListener("pointercancel", resetJoystick);
+
 document.querySelector("#play-button").addEventListener("click", e => {
   playMode = !playMode;
   studio.setPlayMode(playMode);
+  stage.classList.toggle("play-active", playMode);
+  if (!playMode) resetJoystick();
   e.currentTarget.textContent = playMode ? "✎ Edit" : "▶ Play";
   document.querySelector("#mode-pill").textContent = playMode ? "PLAY MODE" : "EDIT MODE";
   document.querySelector("#viewport-hint").textContent = playMode
