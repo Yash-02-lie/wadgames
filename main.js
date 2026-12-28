@@ -128,7 +128,7 @@ function updateJoystick(event) {
     dy = dy / distance * maxDistance;
   }
   joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  studio.setMoveInput(dx / maxDistance, -dy / maxDistance);
+  studio.setMoveInput(dx / maxDistance, dy / maxDistance);
 }
 function resetJoystick() {
   joystickPointer = null;
