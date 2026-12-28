@@ -41,6 +41,7 @@ export function createStudio(THREE, container) {
   let selectedId = null;
   let selectionCallback = () => {};
   let isDragging = false;
+  let pointerDown = { x: 0, y: 0, button: -1 };
   let lastPointer = { x: 0, y: 0 };
   let playMode = false;
   let placementType = null;
@@ -64,7 +65,8 @@ export function createStudio(THREE, container) {
 
   function setWorld(data) {
     while (worldGroup.children.length) {
-      const child = worldGroup.children.pop();
+      const child = worldGroup.children[0];
+      worldGroup.remove(child);
       child.traverse(node => {
         if (node.geometry) node.geometry.dispose();
         if (node.material) {
@@ -102,22 +104,24 @@ export function createStudio(THREE, container) {
   }
   function onPointerDown(event) {
     if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
-    if (event.button === 0) {
-      isDragging = true;
-      lastPointer = { x: event.clientX, y: event.clientY };
-    }
+    event.preventDefault();
+    pointerDown = { x: event.clientX, y: event.clientY, button: event.button };
+    isDragging = event.button === 0;
+    lastPointer = { x: event.clientX, y: event.clientY };
     orbit.active = true;
     orbit.pointerId = event.pointerId;
     orbit.x = event.clientX;
     orbit.y = event.clientY;
+    renderer.domElement.focus({ preventScroll: true });
     renderer.domElement.setPointerCapture(event.pointerId);
   }
   function onPointerUp(event) {
     if (event.pointerId === orbit.pointerId) orbit.active = false;
-    if (playMode || !isDragging) return;
+    const wasLeftClick = pointerDown.button === 0;
+    const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
     isDragging = false;
-    const moved = Math.hypot(event.clientX - lastPointer.x, event.clientY - lastPointer.y);
-    if (moved > 5) return;
+    pointerDown = { x: 0, y: 0, button: -1 };
+    if (playMode || !wasLeftClick || moved > 5) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
@@ -136,7 +140,7 @@ export function createStudio(THREE, container) {
   }
   let orbit = { active: false, pointerId: null, x: 0, y: 0, theta: Math.PI / 4, phi: 1.05, radius: 15 };
   function updateCamera() {
-    orbit.phi = Math.max(0.18, Math.min(Math.PI / 2.05, orbit.phi));
+    orbit.phi = Math.max(0.05, Math.min(Math.PI - 0.05, orbit.phi));
     if (playMode && player) {
       cameraTarget.set(player.position.x, player.position.y + 1.25, player.position.z);
     } else {
@@ -212,14 +216,27 @@ export function createStudio(THREE, container) {
   renderer.domElement.addEventListener("pointerup", onPointerUp);
   renderer.domElement.addEventListener("pointercancel", () => {
     isDragging = false;
+    pointerDown = { x: 0, y: 0, button: -1 };
     orbit.active = false;
   });
   renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
   renderer.domElement.addEventListener("pointermove", e => {
     if (!orbit.active || e.pointerId !== orbit.pointerId) return;
-    orbit.theta -= (e.clientX - orbit.x) * 0.008;
-    orbit.phi -= (e.clientY - orbit.y) * 0.008;
-    orbit.x = e.clientX; orbit.y = e.clientY; updateCamera();
+    const dx = e.clientX - orbit.x;
+    const dy = e.clientY - orbit.y;
+    if (pointerDown.button === 2 || (pointerDown.button === 0 && e.shiftKey)) {
+      const panScale = orbit.radius * 0.0018;
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+      const up = new THREE.Vector3(0, 1, 0);
+      cameraTarget.addScaledVector(right, -dx * panScale);
+      cameraTarget.addScaledVector(up, dy * panScale);
+    } else {
+      orbit.theta -= dx * 0.008;
+      orbit.phi -= dy * 0.008;
+    }
+    orbit.x = e.clientX;
+    orbit.y = e.clientY;
+    updateCamera();
   });
   renderer.domElement.addEventListener("wheel", e => {
     orbit.radius = Math.max(playMode ? 3.5 : 5, Math.min(35, orbit.radius + e.deltaY * 0.012));
@@ -248,10 +265,11 @@ export function createStudio(THREE, container) {
       if (playMode) {
         if (!player) player = createPlayer();
         player.visible = true;
-        orbit.radius = 6;
-        orbit.phi = 1.28;
+        orbit.radius = 7;
+        orbit.phi = 1.35;
         orbit.theta = playerYaw + Math.PI;
         keysDown.clear();
+        renderer.domElement.focus({ preventScroll: true });
       } else {
         if (player) {
           scene.remove(player);
