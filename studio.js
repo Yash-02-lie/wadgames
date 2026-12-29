@@ -172,17 +172,25 @@ export function createStudio(THREE, container) {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), skinMat);
     head.position.y = 1.68;
     avatar.add(head);
-    // Simple face details point toward the avatar's forward direction (+Z).
-    const eyeMat = new THREE.MeshStandardMaterial({ color: "#17202b", roughness: 0.55 });
-    const eyeGeometry = new THREE.SphereGeometry(0.035, 10, 8);
-    const leftEye = new THREE.Mesh(eyeGeometry, eyeMat);
-    leftEye.position.set(-0.09, 1.72, 0.235);
+    // Visible face details sit just outside the front surface of the head (+Z).
+    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.45 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: "#17202b", roughness: 0.45 });
+    const eyeGeometry = new THREE.SphereGeometry(0.052, 12, 10);
+    const leftEye = new THREE.Mesh(eyeGeometry, eyeWhiteMat);
+    leftEye.position.set(-0.095, 1.73, 0.252);
     avatar.add(leftEye);
     const rightEye = leftEye.clone();
-    rightEye.position.x = 0.09;
+    rightEye.position.x = 0.095;
     avatar.add(rightEye);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), skinMat);
-    nose.position.set(0, 1.64, 0.255);
+    const pupilGeometry = new THREE.SphereGeometry(0.022, 10, 8);
+    const leftPupil = new THREE.Mesh(pupilGeometry, pupilMat);
+    leftPupil.position.set(-0.095, 1.73, 0.298);
+    avatar.add(leftPupil);
+    const rightPupil = leftPupil.clone();
+    rightPupil.position.x = 0.095;
+    avatar.add(rightPupil);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), skinMat);
+    nose.position.set(0, 1.645, 0.286);
     avatar.add(nose);
     const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), bodyMat);
     leftArm.position.set(-0.42, 1.08, 0);
@@ -222,6 +230,7 @@ export function createStudio(THREE, container) {
     const length = Math.hypot(forward, side);
     const f = forward / Math.max(1, length);
     const normalizedSide = side / Math.max(1, length);
+    // W/Up follows the character's facing direction; S/Down is its reverse.
     const x = -Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * normalizedSide;
     const z = -Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * normalizedSide;
     const speed = 4.2 * delta;
