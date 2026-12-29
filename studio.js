@@ -204,14 +204,14 @@ export function createStudio(THREE, container) {
 
   function updatePlayer(delta) {
     if (!playMode || !player) return;
-    const forward = Math.max(-1, Math.min(1, (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0) + mobileMove.y));
+    const forward = Math.max(-1, Math.min(1, (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0) - mobileMove.y));
     const side = Math.max(-1, Math.min(1, (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0) + mobileMove.x));
     if (Math.abs(forward) < 0.03 && Math.abs(side) < 0.03) { updateCamera(); return; }
     const length = Math.hypot(forward, side);
     const f = forward / Math.max(1, length);
     const normalizedSide = side / Math.max(1, length);
-    const x = Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * normalizedSide;
-    const z = Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * normalizedSide;
+    const x = -Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * normalizedSide;
+    const z = -Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * normalizedSide;
     const speed = 4.2 * delta;
     player.position.x += x * speed;
     player.position.z += z * speed;
