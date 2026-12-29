@@ -172,6 +172,18 @@ export function createStudio(THREE, container) {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), skinMat);
     head.position.y = 1.68;
     avatar.add(head);
+    // Simple face details point toward the avatar's forward direction (+Z).
+    const eyeMat = new THREE.MeshStandardMaterial({ color: "#17202b", roughness: 0.55 });
+    const eyeGeometry = new THREE.SphereGeometry(0.035, 10, 8);
+    const leftEye = new THREE.Mesh(eyeGeometry, eyeMat);
+    leftEye.position.set(-0.09, 1.72, 0.235);
+    avatar.add(leftEye);
+    const rightEye = leftEye.clone();
+    rightEye.position.x = 0.09;
+    avatar.add(rightEye);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), skinMat);
+    nose.position.set(0, 1.64, 0.255);
+    avatar.add(nose);
     const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), bodyMat);
     leftArm.position.set(-0.42, 1.08, 0);
     avatar.add(leftArm);
@@ -281,7 +293,10 @@ export function createStudio(THREE, container) {
         player.visible = true;
         orbit.radius = mobileViewport.matches ? 10 : 7;
         orbit.phi = 1.35;
-        orbit.theta = playerYaw + Math.PI;
+        // Start with a clear forward direction: W moves into the scene (+Z).
+        playerYaw = 0;
+        player.rotation.y = playerYaw;
+        orbit.theta = Math.PI;
         keysDown.clear();
         renderer.domElement.focus({ preventScroll: true });
       } else {
