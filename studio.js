@@ -217,6 +217,7 @@ export function createStudio(THREE, container) {
     player.position.z += z * speed;
     playerYaw = Math.atan2(x, z);
     player.rotation.y = playerYaw;
+    orbit.theta = playerYaw + Math.PI;
     updateCamera();
   }
   updateCamera();
