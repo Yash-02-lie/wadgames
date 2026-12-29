@@ -231,17 +231,12 @@ export function createStudio(THREE, container) {
     const f = forward / Math.max(1, length);
     const normalizedSide = side / Math.max(1, length);
     // W/Up follows the character's facing direction; S/Down is its reverse.
-    const x = -Math.sin(orbit.theta) * f + Math.cos(orbit.theta) * normalizedSide;
-    const z = -Math.cos(orbit.theta) * f - Math.sin(orbit.theta) * normalizedSide;
-    const speed = 4.2 * delta;
+    // Move relative to the character's fixed facing direction.
+    const x = Math.sin(playerYaw) * f + Math.cos(playerYaw) * normalizedSide;
+    const z = Math.cos(playerYaw) * f - Math.sin(playerYaw) * normalizedSide;
+    const speed = 2.4 * delta;
     player.position.x += x * speed;
     player.position.z += z * speed;
-    // Keep the character and camera facing forward while moving backward with S.
-    if (forward >= 0 || Math.abs(side) > 0.03) {
-      playerYaw = Math.atan2(x, z);
-      player.rotation.y = playerYaw;
-      orbit.theta = playerYaw + Math.PI;
-    }
     updateCamera();
   }
   updateCamera();
