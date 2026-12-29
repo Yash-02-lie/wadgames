@@ -73,7 +73,7 @@ studio.onPlace((type, point) => {
   };
   world.objects.push(item);
   selectedId = item.id;
-  cancelPlacement("Placed " + type + " · Choose another object to place something else");
+  placementHint.textContent = "Placed " + type + " · Click another spot to place another";
   renderWorld();
   studio.select(selectedId);
 });
