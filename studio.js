@@ -225,13 +225,19 @@ export function createStudio(THREE, container) {
   function updatePlayer(delta) {
     if (!playMode || !player) return;
     const forward = Math.max(-1, Math.min(1, (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0) - mobileMove.y));
-    const side = Math.max(-1, Math.min(1, (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0) + mobileMove.x));
+    const turn = (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0);
+    const side = Math.max(-1, Math.min(1, mobileMove.x));
+
+    // A/Left and D/Right rotate the character; they do not add sideways movement.
+    playerYaw += turn * 2.0 * delta;
+    player.rotation.y = playerYaw;
+    orbit.theta = playerYaw + Math.PI;
+
     if (Math.abs(forward) < 0.03 && Math.abs(side) < 0.03) { updateCamera(); return; }
     const length = Math.hypot(forward, side);
     const f = forward / Math.max(1, length);
     const normalizedSide = side / Math.max(1, length);
-    // W/Up follows the character's facing direction; S/Down is its reverse.
-    // Move relative to the character's fixed facing direction.
+    // W/Up moves forward; S/Down moves backward relative to the character's facing.
     const x = Math.sin(playerYaw) * f + Math.cos(playerYaw) * normalizedSide;
     const z = Math.cos(playerYaw) * f - Math.sin(playerYaw) * normalizedSide;
     const speed = 2.4 * delta;
