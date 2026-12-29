@@ -236,9 +236,12 @@ export function createStudio(THREE, container) {
     const speed = 4.2 * delta;
     player.position.x += x * speed;
     player.position.z += z * speed;
-    playerYaw = Math.atan2(x, z);
-    player.rotation.y = playerYaw;
-    orbit.theta = playerYaw + Math.PI;
+    // Keep the character and camera facing forward while moving backward with S.
+    if (forward >= 0 || Math.abs(side) > 0.03) {
+      playerYaw = Math.atan2(x, z);
+      player.rotation.y = playerYaw;
+      orbit.theta = playerYaw + Math.PI;
+    }
     updateCamera();
   }
   updateCamera();
