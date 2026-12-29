@@ -225,7 +225,7 @@ export function createStudio(THREE, container) {
   function updatePlayer(delta) {
     if (!playMode || !player) return;
     const forward = Math.max(-1, Math.min(1, (keysDown.has("KeyW") || keysDown.has("ArrowUp") ? 1 : 0) - (keysDown.has("KeyS") || keysDown.has("ArrowDown") ? 1 : 0) - mobileMove.y));
-    const turn = (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0) - (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0);
+    const turn = (keysDown.has("KeyA") || keysDown.has("ArrowLeft") ? 1 : 0) - (keysDown.has("KeyD") || keysDown.has("ArrowRight") ? 1 : 0);
     const side = Math.max(-1, Math.min(1, mobileMove.x));
 
     // A/Left and D/Right rotate the character; they do not add sideways movement.
